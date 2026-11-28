@@ -124,6 +124,254 @@
     text-align: center;
     box-shadow: 0 4px 14px rgba(36, 52, 45, 0.04);
   }
+
+  /* =========================================================
+     🌱 오늘의 마음근력 정원 & 도장판
+     ========================================================= */
+  .garden {
+    margin: 0 0 22px;
+    padding: clamp(16px, 3.4vw, 24px);
+    border-radius: 28px;
+    background: linear-gradient(165deg, #fffdf6 0%, #f2fbf5 56%, #ecf7ff 100%);
+    border: 2px solid #d9efe1;
+    box-shadow: 0 14px 34px rgba(58, 168, 132, 0.12);
+  }
+  .garden-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .garden-head h2 {
+    margin: 0;
+    font-size: clamp(16px, 3.4vw, 20px);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .garden-reset {
+    border: 1.5px solid #dbe9e2;
+    background: rgba(255,255,255,0.8);
+    color: #7b9189;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(10.5px, 2.4vw, 12px);
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .garden-reset:active { transform: scale(0.97); }
+
+  .garden-hero {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3vw, 20px);
+    flex-wrap: wrap;
+  }
+  .garden-art {
+    flex: 0 0 auto;
+    width: clamp(74px, 16vw, 104px);
+    height: clamp(74px, 16vw, 104px);
+    border-radius: 32px;
+    display: grid;
+    place-items: center;
+    font-size: clamp(38px, 8vw, 56px);
+    line-height: 1;
+    background: radial-gradient(circle at 32% 26%, #ffffff, #eefaf1 55%, #dcf2e6 100%);
+    box-shadow: inset 0 -4px 10px rgba(120,190,160,0.18), 0 8px 18px rgba(70,150,115,0.12);
+  }
+  .garden-art.grow { animation: gardenGrow 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  @keyframes gardenGrow {
+    0%   { transform: scale(0.72) rotate(-6deg); }
+    55%  { transform: scale(1.12) rotate(3deg); }
+    100% { transform: none; }
+  }
+  .garden-info { flex: 1 1 180px; min-width: 0; }
+  .garden-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .garden-stage {
+    font-weight: 900;
+    font-size: clamp(15px, 3.2vw, 18px);
+    color: #2b6a51;
+    letter-spacing: -0.02em;
+  }
+  .garden-msg {
+    margin: 3px 0 10px;
+    color: #5b7a6c;
+    font-size: clamp(12px, 2.9vw, 14px);
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .garden-steps { display: flex; gap: 6px; align-items: center; }
+  .garden-steps span {
+    display: grid;
+    place-items: center;
+    width: clamp(26px, 6.4vw, 32px);
+    height: clamp(26px, 6.4vw, 32px);
+    border-radius: 50%;
+    font-size: clamp(13px, 3.2vw, 16px);
+    background: rgba(255,255,255,0.7);
+    border: 1.5px solid #e2efe9;
+    filter: grayscale(1);
+    opacity: 0.5;
+    transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  }
+  .garden-steps span.passed { filter: none; opacity: 0.78; }
+  .garden-steps span.on {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.16);
+    background: #fff;
+    border-color: #8fd6b4;
+    box-shadow: 0 4px 10px rgba(70,150,115,0.2);
+  }
+  .garden-total {
+    margin-left: auto;
+    flex: 0 0 auto;
+    order: 2;
+    background: #2f8a68;
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(11px, 2.6vw, 13px);
+    padding: 7px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(47,138,104,0.24);
+  }
+
+  .garden-progress { margin: 15px 0 0; }
+  .garden-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #e7f3ec;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(60,120,95,0.12);
+  }
+  .garden-bar i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9ce4bd, #4fb98d 60%, #2f9c74);
+    transition: width 0.7s cubic-bezier(0.3, 1, 0.4, 1);
+  }
+  .garden-bar i.full {
+    background: linear-gradient(90deg, #ffd36e, #ff9ec7, #8fd6f2, #8fe0b8);
+  }
+  .garden-hint {
+    margin: 6px 0 0;
+    font-size: clamp(10.5px, 2.5vw, 12px);
+    font-weight: 700;
+    color: #7c968b;
+    text-align: right;
+  }
+
+  .garden-board {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1.5px dashed #d8ece1;
+  }
+  .board-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: clamp(12.5px, 3vw, 14px);
+    font-weight: 800;
+    color: #2b6a51;
+    margin-bottom: 10px;
+  }
+  .board-title small {
+    font-weight: 800;
+    color: #8fa89d;
+    font-size: 0.88em;
+    letter-spacing: 0.02em;
+  }
+  .stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .stamp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .stamp {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 84px;
+    padding: 10px 6px;
+    border-radius: 20px;
+    border: 2px dashed #cfe4d9;
+    background: rgba(255,255,255,0.6);
+    text-decoration: none;
+    color: #7f978c;
+    transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .stamp:active { transform: scale(0.97); }
+  .stamp-emoji {
+    font-size: clamp(22px, 5vw, 26px);
+    line-height: 1;
+    filter: grayscale(0.45);
+    opacity: 0.82;
+    transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+  }
+  .stamp-name {
+    font-size: clamp(10.5px, 2.5vw, 12px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: #6d8a7d;
+  }
+  .stamp-mark {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    font-size: clamp(17px, 4vw, 20px);
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .stamp.on {
+    border-style: solid;
+    border-color: #a9e2c4;
+    background: linear-gradient(150deg, #fff8e6, #eafaef 70%, #eaf4ff);
+    color: #2b6a51;
+    box-shadow: 0 8px 18px rgba(70,150,115,0.16);
+  }
+  .stamp.on .stamp-emoji { filter: none; opacity: 1; transform: scale(1.06); }
+  .stamp.on .stamp-mark { opacity: 1; transform: none; }
+
+  .garden-celebrate {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 18px;
+    text-align: center;
+    font-weight: 900;
+    font-size: clamp(12px, 3vw, 14.5px);
+    color: #8a5a1f;
+    background: linear-gradient(135deg, #fff4c9, #ffe6f1);
+    border: 2px dashed #ffc9dd;
+    word-break: keep-all;
+    animation: celebratePulse 2.2s ease-in-out infinite;
+  }
+  .garden-celebrate[hidden] { display: none; }
+  @keyframes celebratePulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.02); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .garden-art.grow, .garden-celebrate { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -133,6 +381,62 @@
       <h1>🌱 마음근력 놀이터</h1>
       <p class="subtitle">수업 전 1~2분, 내 숨과 몸과 마음을 다정하게 살펴보는 시간이에요.</p>
     </header>
+
+    <section class="garden" aria-labelledby="gardenTitle">
+      <div class="garden-head">
+        <h2 id="gardenTitle">🌱 오늘의 마음근력 정원 &amp; 도장판</h2>
+        <button class="garden-reset" id="gardenReset" type="button">🔄 오늘 도장 지우기</button>
+      </div>
+
+      <div class="garden-hero">
+        <div class="garden-art" id="gardenArt" aria-hidden="true">🌰</div>
+        <div class="garden-info">
+          <div class="garden-line">
+            <span class="garden-stage" id="gardenStage">씨앗</span>
+            <span class="garden-total" id="gardenTotal">누적 0회</span>
+          </div>
+          <p class="garden-msg" id="gardenMsg">마음근력 씨앗을 심었어요!</p>
+          <div class="garden-steps" id="gardenSteps" aria-hidden="true">
+            <span data-stage="0">🌰</span><span data-stage="1">🌱</span><span data-stage="2">🌿</span><span data-stage="3">🌷</span><span data-stage="4">🌸</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="garden-progress">
+        <div class="garden-bar" role="progressbar" aria-labelledby="gardenHint" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gardenBarBox"><i id="gardenBar"></i></div>
+        <p class="garden-hint" id="gardenHint">다음 단계 🌱 새싹까지 1회</p>
+      </div>
+
+      <div class="garden-board">
+        <div class="board-title">
+          <span>오늘 찍은 도장</span>
+          <small id="boardCount">0 / 4</small>
+        </div>
+        <div class="stamp-grid">
+          <a class="stamp" data-id="balloon" href="./balloon-breathing.html">
+            <span class="stamp-emoji" aria-hidden="true">🫧</span>
+            <span class="stamp-name">풍선 숨쉬기</span>
+            <span class="stamp-mark" aria-hidden="true">⭐</span>
+          </a>
+          <a class="stamp" data-id="bodyscan" href="./body-scan.html">
+            <span class="stamp-emoji" aria-hidden="true">🧘</span>
+            <span class="stamp-name">몸 스캔</span>
+            <span class="stamp-mark" aria-hidden="true">⭐</span>
+          </a>
+          <a class="stamp" data-id="stickers" href="./kind-stickers.html">
+            <span class="stamp-emoji" aria-hidden="true">💌</span>
+            <span class="stamp-name">응원 스티커</span>
+            <span class="stamp-mark" aria-hidden="true">⭐</span>
+          </a>
+          <a class="stamp" data-id="routine" href="./classroom-routine.html">
+            <span class="stamp-emoji" aria-hidden="true">🔔</span>
+            <span class="stamp-name">교실 루틴</span>
+            <span class="stamp-mark" aria-hidden="true">⭐</span>
+          </a>
+        </div>
+        <div class="garden-celebrate" id="gardenCelebrate" role="status" hidden>🎉 오늘 4가지 마음근력 도장을 모두 모았어요!</div>
+      </div>
+    </section>
 
     <main class="grid">
       <a class="card c1" href="./balloon-breathing.html">
@@ -176,5 +480,191 @@
       💡 <strong>내면소통 한 걸음</strong> · 몸이 편안해지고 숨을 알아차리면, 우리 뇌의 마음근력이 튼튼해진대요.
     </div>
   </div>
+
+<script>
+/* =========================================================
+   🌱 마음근력 정원 & 도장판 — 4개 앱과 같은 기록을 읽습니다
+   localStorage key: huamMindGym.garden.v1
+   { date: 'YYYY-MM-DD', todayStamps: {balloon,bodyscan,stickers,routine}, counts: {...}, totalCount }
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var KEY = 'huamMindGym.garden.v1';
+  var IDS = ['balloon', 'bodyscan', 'stickers', 'routine'];
+  var LABELS = {
+    balloon: '🫧 풍선 숨쉬기',
+    bodyscan: '🧘 몸 스캔',
+    stickers: '💌 응원 스티커',
+    routine: '🔔 교실 루틴'
+  };
+  var STAGES = [
+    { min: 0,  max: 0,        emoji: '🌰', name: '씨앗',               msg: '마음근력 씨앗을 심었어요!' },
+    { min: 1,  max: 2,        emoji: '🌱', name: '새싹',               msg: '파릇파릇 새싹이 돋았어요!' },
+    { min: 3,  max: 5,        emoji: '🌿', name: '잎사귀',             msg: '초록 잎사귀가 무럭무럭!' },
+    { min: 6,  max: 9,        emoji: '🌷', name: '꽃봉오리',           msg: '예쁜 꽃봉오리가 맺혔어요!' },
+    { min: 10, max: Infinity, emoji: '🌸', name: '무지개 마음꽃 정원', msg: '마음근력 꽃이 활짝 피었어요!' }
+  ];
+
+  function $ (id) { return document.getElementById(id); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function blankStamps() { return { balloon: false, bodyscan: false, stickers: false, routine: false }; }
+  function blankCounts() { return { balloon: 0, bodyscan: 0, stickers: 0, routine: 0 }; }
+  function fresh() {
+    return { date: todayKey(), todayStamps: blankStamps(), counts: blankCounts(), totalCount: 0 };
+  }
+  function num(v) {
+    var n = Number(v);
+    return (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  }
+  function normalize(raw) {
+    var s = fresh();
+    if (!raw || typeof raw !== 'object') return s;
+    if (typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)) s.date = raw.date;
+    s.totalCount = num(raw.totalCount);
+    var ts = (raw.todayStamps && typeof raw.todayStamps === 'object') ? raw.todayStamps : {};
+    var cs = (raw.counts && typeof raw.counts === 'object') ? raw.counts : {};
+    for (var i = 0; i < IDS.length; i++) {
+      var id = IDS[i];
+      s.todayStamps[id] = ts[id] === true;
+      s.counts[id] = num(cs[id]);
+    }
+    return s;
+  }
+  /* 날짜가 바뀌면 '오늘 도장'만 새로 시작하고, 누적 기록은 그대로 둡니다. */
+  function load() {
+    var s, dirty = false;
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      s = raw ? normalize(JSON.parse(raw)) : fresh();
+    } catch (e) {
+      s = fresh();
+      dirty = true;
+    }
+    if (s.date !== todayKey()) {
+      s.date = todayKey();
+      s.todayStamps = blankStamps();
+      dirty = true;
+    }
+    if (dirty) save(s);
+    return s;
+  }
+  function save(s) {
+    try { window.localStorage.setItem(KEY, JSON.stringify(s)); return true; }
+    catch (e) { return false; }
+  }
+  function stageIndex(n) {
+    var c = num(n);
+    for (var i = STAGES.length - 1; i >= 0; i--) {
+      if (c >= STAGES[i].min) return i;
+    }
+    return 0;
+  }
+  function resetToday() {
+    var s = load();
+    s.date = todayKey();
+    s.todayStamps = blankStamps();
+    save(s);
+    return s;
+  }
+
+  var els = {
+    art: $('gardenArt'),
+    stage: $('gardenStage'),
+    msg: $('gardenMsg'),
+    total: $('gardenTotal'),
+    steps: document.querySelectorAll('.garden-steps span'),
+    barBox: $('gardenBarBox'),
+    bar: $('gardenBar'),
+    hint: $('gardenHint'),
+    boardCount: $('boardCount'),
+    celebrate: $('gardenCelebrate'),
+    reset: $('gardenReset'),
+    stamps: {}
+  };
+  var stampEls = document.querySelectorAll('.stamp');
+  for (var si = 0; si < stampEls.length; si++) {
+    els.stamps[stampEls[si].getAttribute('data-id')] = stampEls[si];
+  }
+
+  var lastStage = -1;
+
+  function render() {
+    var s = load();
+    var n = num(s.totalCount);
+    var idx = stageIndex(n);
+    var st = STAGES[idx];
+
+    els.art.textContent = st.emoji;
+    els.stage.textContent = st.name;
+    els.msg.textContent = st.msg;
+    els.total.textContent = '누적 ' + n + '회';
+
+    for (var i = 0; i < els.steps.length; i++) {
+      els.steps[i].classList.toggle('on', i === idx);
+      els.steps[i].classList.toggle('passed', i < idx);
+    }
+    if (lastStage >= 0 && idx !== lastStage) {
+      els.art.classList.remove('grow');
+      void els.art.offsetWidth;
+      els.art.classList.add('grow');
+    }
+    lastStage = idx;
+
+    var next = STAGES[idx + 1];
+    var pct;
+    if (!next) {
+      pct = 100;
+      els.bar.classList.add('full');
+      els.hint.textContent = '가장 높은 단계예요! 무지개 마음꽃 정원 🌈';
+    } else {
+      els.bar.classList.remove('full');
+      var span = next.min - st.min;
+      pct = Math.round(((n - st.min) / span) * 100);
+      if (pct < 8) pct = 8;
+      if (pct > 92) pct = 92;
+      els.hint.textContent = '다음 단계 ' + next.emoji + ' ' + next.name + '까지 ' + (next.min - n) + '회';
+    }
+    els.bar.style.width = pct + '%';
+    els.barBox.setAttribute('aria-valuenow', String(pct));
+
+    var todayCount = 0;
+    for (var k = 0; k < IDS.length; k++) {
+      var id = IDS[k];
+      var on = s.todayStamps[id] === true;
+      if (on) todayCount++;
+      var el = els.stamps[id];
+      if (!el) continue;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-label', LABELS[id] + (on ? ' — 오늘 도장 완료, 한 번 더 하러 가기' : ' — 도장 찍으러 가기'));
+    }
+    els.boardCount.textContent = todayCount + ' / 4';
+    els.celebrate.hidden = todayCount < IDS.length;
+  }
+
+  els.reset.addEventListener('click', function () {
+    var s = load();
+    var n = num(s.totalCount);
+    if (!window.confirm('오늘 찍은 도장을 모두 지울까요?\n(누적 마음근력 ' + n + '회 기록은 그대로 남아요.)')) return;
+    resetToday();
+    render();
+  });
+
+  window.addEventListener('pageshow', render);
+  window.addEventListener('focus', render);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) render();
+  });
+  window.addEventListener('storage', function (ev) {
+    if (!ev || ev.key === KEY || ev.key === null) render();
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>

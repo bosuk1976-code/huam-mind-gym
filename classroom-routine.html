@@ -900,6 +900,39 @@
     .blob, .halo, .listen.run .listen-rings i, .random-btn.spin .dice { animation: none !important; }
     .screen.active, .instruction.pop > * { animation: none !important; }
   }
+
+  /* ---------- 🌱 마음근력 정원 도장 배지 ---------- */
+  .garden-badge{
+    display:none;
+    width:100%;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin:8px 0 0;
+    padding:9px 14px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#eafbf1,#fdf7e2);
+    border:1.5px solid #b8e6cf;
+    color:#2c7156;
+    font-weight:800;
+    font-size:clamp(11.5px,3.1vw,13.5px);
+    line-height:1.4;
+    text-align:center;
+    letter-spacing:-0.01em;
+    box-shadow:0 6px 16px rgba(70,150,115,.14);
+  }
+  .garden-badge.show{
+    display:flex;
+    animation:gardenBadgePop .55s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  @keyframes gardenBadgePop{
+    0%  { transform:scale(.78); opacity:0; }
+    60% { transform:scale(1.03); opacity:1; }
+    100%{ transform:none; opacity:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .garden-badge.show{ animation:none; }
+  }
 </style>
 </head>
 <body>
@@ -1008,6 +1041,7 @@
     <div class="done-card">
       <div class="done-emoji" id="doneEmoji">🌱</div>
       <div class="done-chip" id="doneChip">아침 시작 루틴 · 3단계 완료</div>
+      <div class="garden-badge" id="gardenBadge" role="status" aria-live="polite">🌱 마음근력 정원에 도장을 찍었어요!</div>
       <h2>마음근력이 한 뼘 자랐어요</h2>
       <p>오늘도 내 몸과 마음을 다정하게 살폈어요. 이 느낌을 그대로 안고 다음 시간을 시작해 봐요.</p>
       <div class="done-actions">
@@ -1018,6 +1052,159 @@
   </section>
 
 </main>
+
+<script>
+/* =========================================================
+   🌱 마음근력 정원 & 도장판 — 4개 앱이 함께 쓰는 기록
+   localStorage key: huamMindGym.garden.v1
+   { date: 'YYYY-MM-DD', todayStamps: {balloon,bodyscan,stickers,routine}, counts: {...}, totalCount }
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.HuamGarden) return;
+
+  var KEY = 'huamMindGym.garden.v1';
+  var IDS = ['balloon', 'bodyscan', 'stickers', 'routine'];
+  var LABELS = {
+    balloon: '🫧 풍선 숨쉬기',
+    bodyscan: '🧘 몸 스캔',
+    stickers: '💌 응원 스티커',
+    routine: '🔔 교실 루틴'
+  };
+  var STAGES = [
+    { min: 0,  max: 0,        emoji: '🌰', name: '씨앗',               msg: '마음근력 씨앗을 심었어요!' },
+    { min: 1,  max: 2,        emoji: '🌱', name: '새싹',               msg: '파릇파릇 새싹이 돋았어요!' },
+    { min: 3,  max: 5,        emoji: '🌿', name: '잎사귀',             msg: '초록 잎사귀가 무럭무럭!' },
+    { min: 6,  max: 9,        emoji: '🌷', name: '꽃봉오리',           msg: '예쁜 꽃봉오리가 맺혔어요!' },
+    { min: 10, max: Infinity, emoji: '🌸', name: '무지개 마음꽃 정원', msg: '마음근력 꽃이 활짝 피었어요!' }
+  ];
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function blankStamps() { return { balloon: false, bodyscan: false, stickers: false, routine: false }; }
+  function blankCounts() { return { balloon: 0, bodyscan: 0, stickers: 0, routine: 0 }; }
+  function fresh() {
+    return { date: todayKey(), todayStamps: blankStamps(), counts: blankCounts(), totalCount: 0 };
+  }
+  function num(v) {
+    var n = Number(v);
+    return (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  }
+
+  function normalize(raw) {
+    var s = fresh();
+    if (!raw || typeof raw !== 'object') return s;
+    if (typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)) s.date = raw.date;
+    s.totalCount = num(raw.totalCount);
+    var ts = (raw.todayStamps && typeof raw.todayStamps === 'object') ? raw.todayStamps : {};
+    var cs = (raw.counts && typeof raw.counts === 'object') ? raw.counts : {};
+    for (var i = 0; i < IDS.length; i++) {
+      var id = IDS[i];
+      s.todayStamps[id] = ts[id] === true;
+      s.counts[id] = num(cs[id]);
+    }
+    return s;
+  }
+
+  /* 날짜가 바뀌면 '오늘 도장'만 새로 시작하고, 누적 기록은 그대로 둡니다. */
+  function load() {
+    var s, dirty = false;
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      s = raw ? normalize(JSON.parse(raw)) : fresh();
+    } catch (e) {
+      s = fresh();
+      dirty = true;
+    }
+    if (s.date !== todayKey()) {
+      s.date = todayKey();
+      s.todayStamps = blankStamps();
+      dirty = true;
+    }
+    if (dirty) save(s);
+    return s;
+  }
+
+  function save(s) {
+    try { window.localStorage.setItem(KEY, JSON.stringify(s)); return true; }
+    catch (e) { return false; }
+  }
+
+  function stageIndex(n) {
+    var c = num(n);
+    for (var i = STAGES.length - 1; i >= 0; i--) {
+      if (c >= STAGES[i].min) return i;
+    }
+    return 0;
+  }
+  function stageOf(n) { return STAGES[stageIndex(n)]; }
+
+  function todayCountOf(s) {
+    var n = 0;
+    for (var i = 0; i < IDS.length; i++) { if (s.todayStamps[IDS[i]]) n++; }
+    return n;
+  }
+
+  /* 활동을 마쳤을 때 한 번 부릅니다.
+     · 오늘 그 활동을 처음 마쳤을 때만 누적(totalCount)이 1 올라가요.
+     · 같은 활동을 여러 번 해도 counts[id]에는 매번 쌓입니다. */
+  function stamp(id) {
+    if (IDS.indexOf(id) < 0) return null;
+    var s = load();
+    var already = s.todayStamps[id] === true;
+    s.todayStamps[id] = true;
+    s.counts[id] = num(s.counts[id]) + 1;
+    if (!already) s.totalCount = num(s.totalCount) + 1;
+    var saved = save(s);
+    var todayCount = todayCountOf(s);
+    var si = stageIndex(s.totalCount);
+    return {
+      id: id,
+      already: already,
+      firstToday: !already,
+      totalCount: s.totalCount,
+      todayCount: todayCount,
+      allToday: todayCount === IDS.length,
+      stageIndex: si,
+      stage: STAGES[si],
+      saved: saved,
+      state: s,
+      message: already
+        ? '🌱 오늘 도장은 이미 찍혔어요! 마음근력이 또 자랐어요 (누적 ' + s.totalCount + '회)'
+        : '🌱 마음근력 정원에 도장을 찍었어요! (누적 ' + s.totalCount + '회)'
+    };
+  }
+
+  /* 오늘 도장만 지웁니다. 누적 기록(totalCount)은 그대로예요. */
+  function resetToday() {
+    var s = load();
+    s.date = todayKey();
+    s.todayStamps = blankStamps();
+    save(s);
+    return s;
+  }
+
+  window.HuamGarden = {
+    KEY: KEY,
+    IDS: IDS,
+    LABELS: LABELS,
+    STAGES: STAGES,
+    todayKey: todayKey,
+    load: load,
+    save: save,
+    stamp: stamp,
+    resetToday: resetToday,
+    stageOf: stageOf,
+    stageIndex: stageIndex,
+    todayCount: function () { return todayCountOf(load()); }
+  };
+})();
+</script>
 
 <script>
 (function () {
@@ -1515,6 +1702,7 @@
     stopBtn: $('stopBtn'),
     doneEmoji: $('doneEmoji'),
     doneChip: $('doneChip'),
+    gardenBadge: $('gardenBadge'),
     againBtn: $('againBtn'),
     otherBtn: $('otherBtn')
   };
@@ -1772,6 +1960,15 @@
     els.doneEmoji.textContent = r.emoji;
     els.doneChip.textContent = r.name + ' · 3단계 완료';
     els.hudSub.textContent = r.emoji + ' ' + r.name + ' · 완료';
+
+    /* 🌱 마음근력 정원 도장 */
+    var garden = window.HuamGarden ? window.HuamGarden.stamp('routine') : null;
+    if (garden) {
+      els.gardenBadge.textContent = garden.message;
+      els.gardenBadge.classList.add('show');
+    } else {
+      els.gardenBadge.classList.remove('show');
+    }
 
     showScreen('doneScreen');
     bell(0.95, 4.4);
