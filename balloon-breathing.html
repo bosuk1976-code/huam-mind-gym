@@ -959,7 +959,7 @@
       </div>
     </div>
 
-    <div class="count-wrap"><span class="count" id="count">4</span><span class="count-unit">초</span></div>
+    <div class="count-wrap"><span class="count" id="count">5</span><span class="count-unit">초</span></div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
 
@@ -1278,9 +1278,9 @@
      2. 자료
      ========================================================= */
   var PHASES = [
-    { key: "inhale", label: "코로 천천히 들이마셔요", icon: "🌬️", dur: 4000 },
-    { key: "hold",   label: "잠깐 멈춤",              icon: "✨",  dur: 1000 },
-    { key: "exhale", label: "입으로 길~게 내쉬어요",   icon: "😮‍💨", dur: 6000 }
+    { key: "inhale", label: "코로 천천히 들이마셔요", icon: "🌬️", dur: 5000 },
+    { key: "hold",   label: "잠깐 멈춤",              icon: "✨",  dur: 2000 },
+    { key: "exhale", label: "입으로 길~게 내쉬어요",   icon: "😮‍💨", dur: 7000 }
   ];
   var MIN_SCALE = 0.52;
 
@@ -1409,7 +1409,7 @@
     S.before = m;
     el.startBtn.disabled = false;
     el.startBtn.textContent = "숨쉬기 시작! 🌬️";
-    el.startHint.textContent = "준비되면 눌러요. 4초 들이마시고, 6초 내쉬어요.";
+    el.startHint.textContent = "준비되면 눌러요. 5초 들이마시고, 2초 멈췄다가, 7초 내쉬어요.";
   });
 
   buildMood(AFTER, el.afterGrid, function (m) {
