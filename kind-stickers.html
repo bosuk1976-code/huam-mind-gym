@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FFF6DC" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>💌 마음근력 응원 카드 · 후암초 3학년</title>
+<style>
+  :root{
+    --butter:#FFF4CC;
+    --cream:#FFFBF2;
+    --coral:#FF7F6E;
+    --coral-deep:#E85D4A;
+    --mint:#9EE7CD;
+    --mint-deep:#3FB99A;
+    --ink:#3E322E;
+    --ink-soft:#8B7870;
+    --line:#FFDCCB;
+    --font:'Apple SD Gothic Neo','Pretendard','Noto Sans KR','Malgun Gothic',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--cream);
+    overflow:hidden;
+    touch-action:manipulation;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:'';
+    position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(circle at 12% -4%, #FFF0B4 0%, rgba(255,240,180,0) 52%),
+      radial-gradient(circle at 92% 4%, #FFDFD4 0%, rgba(255,223,212,0) 48%),
+      radial-gradient(circle at 78% 98%, #D8F7E8 0%, rgba(216,247,232,0) 52%),
+      linear-gradient(180deg,#FFFBF0 0%,#FFF7EC 45%,#F3FCF7 100%);
+  }
+  .bg-bubbles{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+  .bg-bubbles span{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.9), rgba(255,255,255,.28) 58%, rgba(255,255,255,0) 72%);
+    border:1px solid rgba(255,255,255,.55);
+    animation:drift 16s ease-in-out infinite;
+    opacity:.42;
+    filter:blur(.5px);
+  }
+  .bg-bubbles span:nth-child(1){width:64px;height:64px;left:2%;top:34%;animation-delay:-2s;}
+  .bg-bubbles span:nth-child(2){width:38px;height:38px;left:90%;top:24%;animation-delay:-6s;}
+  .bg-bubbles span:nth-child(3){width:50px;height:50px;left:6%;top:86%;animation-delay:-9s;}
+  .bg-bubbles span:nth-child(4){width:28px;height:28px;left:78%;top:92%;animation-delay:-4s;}
+  @keyframes drift{
+    0%,100%{transform:translate3d(0,0,0)}
+    50%{transform:translate3d(6px,-18px,0)}
+  }
+
+  /* ---------- shell ---------- */
+  .app{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    height:100dvh;
+    max-height:100dvh;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 6px;
+  }
+  .hud-btn{
+    width:46px;height:46px;flex:0 0 auto;
+    display:grid;place-items:center;
+    border:1px solid #FFE6D5;
+    border-radius:16px;
+    background:rgba(255,255,255,.92);
+    box-shadow:0 4px 12px rgba(190,140,100,.14);
+    font-size:1.22rem;line-height:1;
+    color:inherit;text-decoration:none;
+    cursor:pointer;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .hud-btn:active{transform:scale(.93);}
+  .hud-title{flex:1 1 auto;display:flex;justify-content:center;min-width:0;}
+  .hud-badge{
+    font-size:.72rem;font-weight:800;letter-spacing:.01em;
+    color:#A8743F;
+    background:rgba(255,255,255,.8);
+    border:1px solid rgba(255,214,150,.8);
+    padding:6px 12px;border-radius:999px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  @media(max-width:430px){
+    .hud-title{display:none;}
+  }
+  .hud-right{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .count-chip{
+    display:flex;align-items:center;gap:5px;
+    min-height:46px;padding:8px 12px;
+    border:1px solid #FFC9B8;border-radius:16px;
+    background:#FFE7DC;color:#B4553F;
+    font-family:var(--font);font-size:.8rem;font-weight:800;
+    cursor:pointer;
+    transition:transform .14s ease;
+  }
+  .count-chip b{font-size:.98rem;}
+  .count-label{white-space:nowrap;}
+  .count-chip:active{transform:scale(.95);}
+
+  /* ---------- steps ---------- */
+  .steps{
+    flex:0 0 auto;
+    display:flex;justify-content:center;gap:6px;
+    padding:2px 12px 8px;
+    flex-wrap:wrap;
+  }
+  .step-pill{
+    display:flex;align-items:center;gap:6px;
+    border:0;border-radius:999px;
+    padding:5px 12px 5px 5px;
+    background:rgba(255,255,255,.62);
+    font-family:var(--font);font-size:.75rem;font-weight:800;
+    color:#A08D82;cursor:pointer;
+    transition:background .16s ease,color .16s ease;
+  }
+  .step-pill .num{
+    width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;
+    background:#EFE3D8;color:#8E7A6C;
+    font-size:.72rem;font-weight:900;
+  }
+  .step-pill[aria-current="step"]{background:#FFDACC;color:#B4472F;}
+  .step-pill[aria-current="step"] .num{background:var(--coral);color:#fff;}
+  .step-pill.done .num{background:var(--mint-deep);color:#fff;}
+  .step-pill:disabled{opacity:.55;cursor:default;}
+
+  /* ---------- stage ---------- */
+  .stage{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    padding:2px 14px calc(20px + env(safe-area-inset-bottom));
+    overscroll-behavior:contain;
+  }
+  .step{display:none;flex:0 0 auto;width:100%;max-width:780px;margin:0 auto;}
+  .step.is-active{display:block;animation:fadeUp .3s ease both;}
+  .step[data-step="1"].is-active{margin-top:auto;margin-bottom:auto;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .step-title{
+    margin:8px 0 6px;
+    font-size:clamp(1.3rem,4.8vw,1.62rem);
+    font-weight:900;letter-spacing:-.022em;line-height:1.25;
+  }
+  .step-sub{
+    margin:0 0 14px;
+    font-size:.9rem;line-height:1.5;color:var(--ink-soft);
+  }
+  .back-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    border:0;background:transparent;
+    padding:8px 2px;margin-top:2px;
+    font-family:var(--font);font-size:.85rem;font-weight:800;color:#B0766A;
+    cursor:pointer;
+  }
+  .back-btn:active{opacity:.6;}
+
+  /* ---------- step 1: situations ---------- */
+  .sit-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .sit-btn{
+    display:flex;align-items:center;gap:12px;
+    width:100%;min-height:68px;
+    padding:12px 14px 12px 12px;
+    border:2px solid rgba(255,214,196,.8);
+    border-radius:20px;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 6px 16px rgba(190,140,110,.1);
+    font-family:var(--font);font-size:1rem;font-weight:800;color:#4A3A34;
+    text-align:left;cursor:pointer;
+    transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,background .15s ease;
+  }
+  .sit-btn .sit-emoji{
+    flex:0 0 auto;width:46px;height:46px;border-radius:15px;
+    display:grid;place-items:center;font-size:1.6rem;
+    background:var(--tint,#FFE3EA);
+  }
+  .sit-btn .sit-label{flex:1 1 auto;line-height:1.3;word-break:keep-all;}
+  .sit-btn .sit-arrow{flex:0 0 auto;color:#C9AFA2;font-size:1.5rem;font-weight:400;line-height:1;}
+  .sit-btn:active{transform:scale(.975);}
+  .sit-btn.picked{
+    border-color:var(--accent,#FF9B85);
+    background:#FFF3ED;
+    box-shadow:0 8px 20px rgba(255,127,110,.2);
+  }
+  .hint-observer{
+    margin:16px 4px 0;
+    font-size:.82rem;line-height:1.5;color:#A08D82;text-align:center;
+    word-break:keep-all;
+  }
+  @media(min-width:600px){
+    .sit-grid{grid-template-columns:1fr 1fr;}
+    .sit-grid .sit-btn:last-child{grid-column:1 / -1;}
+  }
+
+  /* ---------- step 2: phrases ---------- */
+  .picked-chip{
+    display:inline-flex;align-items:center;gap:7px;
+    max-width:100%;
+    margin-bottom:12px;
+    padding:7px 14px 7px 8px;
+    background:#FFF1E9;border:1px solid #FFD3C0;border-radius:999px;
+    font-size:.83rem;font-weight:800;color:#A7604C;
+  }
+  .picked-chip .chip-emoji{font-size:1.05rem;}
+  .phrase-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .phrase-btn{
+    position:relative;
+    width:100%;min-height:62px;
+    padding:14px 16px 14px 34px;
+    border:2px solid #FFE3D2;
+    border-radius:18px;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 5px 14px rgba(190,140,110,.09);
+    font-family:var(--font);font-size:.95rem;font-weight:700;line-height:1.5;color:#4E3D37;
+    text-align:left;word-break:keep-all;cursor:pointer;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;
+  }
+  .phrase-btn .quote{
+    position:absolute;left:12px;top:12px;
+    font-size:1rem;color:#FFB69F;font-weight:900;
+  }
+  .phrase-btn:active{transform:scale(.985);}
+  .phrase-btn.selected{
+    border-color:var(--coral);
+    background:#FFF2EC;
+    box-shadow:0 8px 20px rgba(255,127,110,.18);
+  }
+  @media(min-width:640px){.phrase-grid{grid-template-columns:1fr 1fr;}}
+
+  .custom-wrap{margin-top:16px;}
+  .custom-wrap label{
+    display:block;margin-bottom:6px;
+    font-size:.84rem;font-weight:800;color:#9C7F6E;
+  }
+  .custom-field{
+    position:relative;
+    border:2px dashed #FFCFB9;
+    border-radius:18px;
+    background:#FFFDF7;
+    padding:4px;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .custom-field:focus-within{border-color:#FF9E83;background:#FFF8F1;}
+  .custom-field textarea{
+    width:100%;
+    border:0;background:transparent;outline:none;resize:none;
+    padding:10px 12px 22px;
+    font-family:var(--font);font-size:.95rem;font-weight:700;line-height:1.5;color:#4E3D37;
+    word-break:keep-all;
+  }
+  .custom-field textarea::placeholder{color:#C6B2A6;font-weight:600;}
+  .char-count{
+    position:absolute;right:12px;bottom:8px;
+    font-size:.72rem;font-weight:800;color:#C1A99B;
+  }
+  .primary-btn{
+    display:block;width:100%;min-height:56px;
+    margin-top:16px;padding:16px;
+    border:0;border-radius:20px;
+    background:linear-gradient(135deg,#FF9C80,#FF6B5C);
+    box-shadow:0 10px 22px rgba(255,107,92,.3);
+    font-family:var(--font);font-size:1.02rem;font-weight:900;color:#fff;
+    cursor:pointer;
+    transition:transform .14s ease,box-shadow .14s ease,background .2s ease;
+  }
+  .primary-btn:active{transform:translateY(1px) scale(.995);}
+  .primary-btn:disabled{
+    background:#EADFD6;color:#A99A90;box-shadow:none;cursor:default;
+  }
+  .ghost-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;min-height:50px;padding:12px;
+    border:2px solid #FFDCC9;border-radius:18px;
+    background:rgba(255,255,255,.92);
+    font-family:var(--font);font-size:.94rem;font-weight:800;color:#A9705C;
+    cursor:pointer;
+    transition:transform .14s ease,background .14s ease;
+  }
+  .ghost-btn:active{transform:scale(.98);background:#FFF3EA;}
+
+  /* ---------- step 3: card ---------- */
+  .deco-layout{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .card-stage{
+    width:100%;
+    max-width:min(86vw,340px,36dvh);
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+  }
+  .card{
+    --cs:1;
+    position:relative;
+    width:100%;
+    aspect-ratio:3 / 4;
+    border-radius:calc(var(--cs) * 26px);
+    background:linear-gradient(160deg,#FFF9E8 0%,#FFEEE4 54%,#E9FBF2 100%);
+    box-shadow:
+      0 calc(var(--cs) * 12px) calc(var(--cs) * 30px) rgba(180,120,90,.2),
+      inset 0 0 0 calc(var(--cs) * 3px) rgba(255,255,255,.72);
+    overflow:hidden;
+    cursor:pointer;
+    transition:box-shadow .2s ease,transform .2s ease;
+  }
+  .card::after{
+    content:'';
+    position:absolute;inset:calc(var(--cs) * 9px);
+    border:calc(var(--cs) * 2px) dashed rgba(232,93,74,.28);
+    border-radius:calc(var(--cs) * 19px);
+    pointer-events:none;
+  }
+  .card.placing{
+    box-shadow:
+      0 calc(var(--cs) * 12px) calc(var(--cs) * 30px) rgba(180,120,90,.2),
+      inset 0 0 0 calc(var(--cs) * 3px) rgba(255,255,255,.72),
+      0 0 0 calc(var(--cs) * 4px) rgba(255,127,110,.45);
+  }
+  .card-body{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    padding:calc(var(--cs) * 22px) calc(var(--cs) * 18px) calc(var(--cs) * 16px);
+    pointer-events:none;
+  }
+  .card-head{display:flex;align-items:center;gap:calc(var(--cs) * 7px);}
+  .card-emoji{
+    flex:0 0 auto;
+    width:calc(var(--cs) * 42px);height:calc(var(--cs) * 42px);
+    border-radius:999px;background:#fff;
+    display:grid;place-items:center;
+    font-size:calc(var(--cs) * 23px);
+    box-shadow:0 calc(var(--cs) * 2px) calc(var(--cs) * 7px) rgba(160,110,90,.14);
+  }
+  .card-sit{
+    font-size:calc(var(--cs) * 12.5px);font-weight:800;color:#6B5750;
+    word-break:keep-all;line-height:1.25;
+  }
+  .card-kicker{
+    margin-top:calc(var(--cs) * 7px);
+    font-size:calc(var(--cs) * 9.5px);font-weight:900;letter-spacing:.1em;
+    color:#E8846F;
+  }
+  .card-phrase{
+    flex:1 1 auto;
+    display:flex;align-items:center;justify-content:center;
+    margin:calc(var(--cs) * 6px) 0;
+    padding:0 calc(var(--cs) * 2px);
+    text-align:center;
+    font-size:calc(var(--cs) * var(--ps,1) * 19px);
+    font-weight:900;
+    line-height:1.52;
+    letter-spacing:-.01em;
+    color:#3F302B;
+    word-break:keep-all;
+    overflow:hidden;
+  }
+  .card-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:calc(var(--cs) * 4px);
+    font-size:calc(var(--cs) * 9px);font-weight:700;color:#9A8A82;
+    border-top:calc(var(--cs) * 1px) solid rgba(140,110,95,.16);
+    padding-top:calc(var(--cs) * 7px);
+  }
+  .card-badge{
+    flex:0 0 auto;
+    padding:calc(var(--cs) * 2px) calc(var(--cs) * 7px);
+    border-radius:999px;
+    background:#FFE9B0;color:#96660F;
+    font-size:calc(var(--cs) * 8.5px);font-weight:900;
+    white-space:nowrap;
+  }
+  .card-sign{white-space:nowrap;}
+  .card-date{white-space:nowrap;}
+
+  .card-stickers{position:absolute;inset:0;pointer-events:none;}
+  .sticker{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    font-size:calc(var(--cs) * var(--sz,34) * 1px);
+    line-height:1;
+    pointer-events:none;
+    filter:drop-shadow(0 calc(var(--cs) * 2px) calc(var(--cs) * 3px) rgba(120,80,60,.16));
+  }
+  .sticker-glyph{
+    display:block;
+    transform:rotate(var(--rot,0deg));
+    animation:stampIn .42s cubic-bezier(.22,1.5,.36,1) both;
+  }
+  @keyframes stampIn{
+    0%{transform:scale(.25) rotate(var(--rot,0deg));opacity:0;}
+    65%{transform:scale(1.16) rotate(var(--rot,0deg));opacity:1;}
+    100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1;}
+  }
+  .placing-hint{
+    margin:0;min-height:34px;
+    font-size:.8rem;line-height:1.4;font-weight:700;color:#A08D82;
+    text-align:center;word-break:keep-all;
+  }
+  .deco-panel{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;}
+  .palette{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    max-width:300px;
+    margin:0 auto;
+    width:100%;
+  }
+  .sticker-btn{
+    width:100%;max-width:62px;justify-self:center;
+    aspect-ratio:1 / 1;
+    display:grid;place-items:center;
+    border:2px solid #FFE0CF;border-radius:16px;
+    background:#FFFDF8;
+    box-shadow:0 4px 10px rgba(190,150,120,.1);
+    font-size:1.5rem;line-height:1;
+    cursor:pointer;
+    transition:transform .14s ease,border-color .14s ease,background .14s ease,box-shadow .14s ease;
+  }
+  .sticker-btn span{pointer-events:none;}
+  .sticker-btn:active{transform:scale(.92);}
+  .sticker-btn.active{
+    border-color:var(--coral);background:#FFEFE8;
+    transform:translateY(-2px) scale(1.05);
+    box-shadow:0 8px 16px rgba(255,127,110,.26);
+  }
+  .tools{display:flex;gap:8px;}
+  .tools .ghost-btn{min-height:46px;font-size:.86rem;flex:1 1 0;}
+  .actions{display:flex;flex-direction:column;gap:8px;}
+  .actions .primary-btn{margin-top:0;}
+  .action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .action-row .ghost-btn{min-height:48px;font-size:.88rem;padding:10px 6px;}
+  @media(min-width:720px){
+    .deco-layout{flex-direction:row;align-items:flex-start;justify-content:center;gap:20px;}
+    .card-stage{max-width:min(44vw,320px);}
+    .deco-panel{max-width:340px;}
+  }
+  @media(min-width:1100px){
+    .deco-layout{gap:26px;}
+    .card-stage{max-width:340px;}
+    .deco-panel{max-width:360px;}
+  }
+  @media(max-height:560px){
+    .card-stage{max-width:min(46vw,240px);}
+    .hud{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:4px;}
+    .steps{padding-bottom:4px;}
+    .step-title{font-size:1.15rem;margin:2px 0 3px;}
+    .step-sub{display:none;}
+    .back-btn{padding:3px 2px;}
+  }
+
+  /* ---------- gallery ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(60,40,35,.44);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    animation:fadeIn .2s ease both;
+  }
+  .overlay[hidden]{display:none;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:100%;max-width:760px;max-height:90dvh;
+    display:flex;flex-direction:column;
+    padding:16px 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius:26px 26px 0 0;
+    background:#FFFDF6;
+    box-shadow:0 -12px 40px rgba(80,50,40,.22);
+    animation:sheetUp .26s cubic-bezier(.2,.9,.3,1) both;
+  }
+  @keyframes sheetUp{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
+  @media(min-width:700px){
+    .overlay{align-items:center;padding:24px;}
+    .sheet{border-radius:26px;max-height:84dvh;}
+  }
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;}
+  .sheet-head h2{margin:0;font-size:1.16rem;font-weight:900;letter-spacing:-.02em;}
+  .sheet-close{
+    width:42px;height:42px;flex:0 0 auto;
+    display:grid;place-items:center;
+    border:1px solid #FFE1D0;border-radius:14px;background:#fff;
+    font-family:var(--font);font-size:1rem;font-weight:800;color:#A9705C;
+    cursor:pointer;
+  }
+  .sheet-close:active{transform:scale(.94);}
+  .sheet-sub{
+    flex:0 0 auto;margin:6px 2px 10px;
+    font-size:.82rem;font-weight:700;color:#A08D82;word-break:keep-all;
+  }
+  .gal-grid{
+    flex:1 1 auto;min-height:0;
+    display:grid;grid-template-columns:repeat(auto-fill,150px);
+    justify-content:center;
+    align-content:start;gap:14px 12px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:4px 2px 8px;
+  }
+  .gal-item{display:flex;flex-direction:column;gap:6px;}
+  .mini-card{cursor:default;box-shadow:0 6px 16px rgba(180,120,90,.16);}
+  .mini-card .card-body{padding:calc(var(--cs) * 16px) calc(var(--cs) * 12px);}
+  .mini-card .card-kicker,
+  .mini-card .card-foot{display:none;}
+  .mini-card .card-sit{font-size:calc(var(--cs) * 12px);}
+  .mini-card .card-phrase{font-size:calc(var(--cs) * var(--ps,1) * 16px);}
+  .gal-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 2px;}
+  .gal-date{font-size:.72rem;font-weight:800;color:#9C8A80;}
+  .gal-btns{display:flex;gap:4px;}
+  .mini-btn{
+    width:34px;height:34px;
+    display:grid;place-items:center;
+    border:1px solid #FFE1D0;border-radius:11px;background:#fff;
+    font-size:.95rem;line-height:1;cursor:pointer;
+  }
+  .mini-btn:active{transform:scale(.92);}
+  .gal-empty{
+    grid-column:1 / -1;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:22px 16px 26px;text-align:center;
+  }
+  .gal-empty-emoji{font-size:2.6rem;}
+  .gal-empty p{margin:0;font-size:.92rem;font-weight:700;color:#9C8A80;word-break:keep-all;}
+  .gal-empty .primary-btn{max-width:260px;margin-top:8px;}
+
+  /* ---------- toast + celebrate ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    z-index:80;
+    max-width:88vw;
+    padding:12px 18px;
+    border-radius:16px;
+    background:#3E322E;color:#fff;
+    font-size:.88rem;font-weight:800;line-height:1.4;text-align:center;
+    box-shadow:0 10px 26px rgba(50,30,25,.3);
+    opacity:0;transform:translate(-50%,16px);
+    pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .celebrate{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none;}
+  .confetti{
+    position:absolute;
+    animation:floatUp 1.7s ease-out forwards;
+    opacity:0;
+  }
+  @keyframes floatUp{
+    0%{opacity:0;transform:translateY(0) scale(.55) rotate(0deg);}
+    18%{opacity:1;}
+    100%{opacity:0;transform:translateY(-42vh) scale(1.15) rotate(22deg);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="bg-bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<div class="app">
+  <header class="hud">
+    <a class="hud-btn" href="./index.html" aria-label="마음근력 놀이터 처음으로">🏠</a>
+    <div class="hud-title"><span class="hud-badge">💌 마음근력 응원 카드</span></div>
+    <div class="hud-right">
+      <button class="hud-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="소리 끄기">🔊</button>
+      <button class="count-chip" id="countChip" type="button" aria-label="마음근력 보관함 열기">
+        <span class="count-label">💌 모은 카드 <b id="countNum">0</b>장</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="카드 만들기 순서">
+    <button class="step-pill" type="button" data-go="1" aria-current="step"><span class="num">1</span>마음 고르기</button>
+    <button class="step-pill" type="button" data-go="2" disabled><span class="num">2</span>한마디</button>
+    <button class="step-pill" type="button" data-go="3" disabled><span class="num">3</span>꾸미기</button>
+  </nav>
+
+  <main class="stage" id="stage">
+    <!-- STEP 1 -->
+    <section class="step is-active" data-step="1" aria-labelledby="t1">
+      <h1 class="step-title" id="t1">오늘 내 마음은 어때요?</h1>
+      <p class="step-sub">마음에 가장 가까운 걸 하나 골라 봐요. 어떤 마음이든 다 괜찮아요.</p>
+      <div class="sit-grid" id="sitGrid"></div>
+      <p class="hint-observer">🫧 마음 한 걸음 뒤에서 나를 바라보는 ‘따뜻한 나’가 오늘도 함께해요.</p>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" data-step="2" aria-labelledby="t2">
+      <button class="back-btn" type="button" data-back="1">← 마음 다시 고르기</button>
+      <h1 class="step-title" id="t2">나에게 건네는 한마디</h1>
+      <p class="step-sub">마음에 와닿는 말을 골라요. 내 말로 고쳐 써도 좋아요!</p>
+      <div class="picked-chip" id="pickedChip"></div>
+      <div class="phrase-grid" id="phraseGrid"></div>
+      <div class="custom-wrap">
+        <label for="customPhrase">✏️ 내가 직접 써 볼래요</label>
+        <div class="custom-field">
+          <textarea id="customPhrase" rows="2" maxlength="70" placeholder="예) 나는 오늘도 충분히 잘했어!"></textarea>
+          <span class="char-count"><span id="charCount">0</span>/70</span>
+        </div>
+      </div>
+      <button class="primary-btn" id="toStep3" type="button" disabled>이 한마디로 카드 만들기 →</button>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" data-step="3" aria-labelledby="t3">
+      <button class="back-btn" type="button" data-back="2">← 한마디 다시 고르기</button>
+      <h1 class="step-title" id="t3">카드를 꾸며 봐요</h1>
+      <p class="step-sub">스티커를 톡톡 붙여서 나만의 응원 카드를 완성해요.</p>
+      <div class="deco-layout">
+        <div class="card-stage">
+          <div class="card" id="previewCard" role="button" tabindex="0" aria-label="마음근력 카드 미리보기">
+            <div class="card-body" id="cardBody"></div>
+            <div class="card-stickers" id="previewStickers"></div>
+          </div>
+          <p class="placing-hint" id="placingHint">스티커를 고르면 카드에 붙일 수 있어요.</p>
+        </div>
+        <div class="deco-panel">
+          <div class="palette" id="palette" role="group" aria-label="스티커 고르기"></div>
+          <div class="tools">
+            <button class="ghost-btn" id="undoBtn" type="button">↩️ 하나 지우기</button>
+            <button class="ghost-btn" id="clearBtn" type="button">🧹 모두 지우기</button>
+          </div>
+          <div class="actions">
+            <button class="primary-btn" id="saveBtn" type="button">💌 마음근력 보관함에 담기</button>
+            <div class="action-row">
+              <button class="ghost-btn" id="pngBtn" type="button">🖼️ 사진 저장</button>
+              <button class="ghost-btn" id="newBtn" type="button">🔄 새 카드</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="galleryOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="galTitle">
+    <div class="sheet-head">
+      <h2 id="galTitle">💌 마음근력 보관함</h2>
+      <button class="sheet-close" id="closeGallery" type="button" aria-label="보관함 닫기">✕</button>
+    </div>
+    <p class="sheet-sub" id="galSub"></p>
+    <div class="gal-grid" id="galGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="celebrate" id="celebrate" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. Data
+     ========================================================= */
+  var SITUATIONS = [
+    {
+      id: 'mistake', emoji: '😢', label: '실수해서 속상할 때', tint: '#FFE3EA', accent: '#F2789A',
+      phrases: [
+        '실수는 마음이 자라는 씨앗이야. 괜찮아, 나는 내 편이야.',
+        '지금 속상한 마음도 소중해. 천천히 숨 쉬면 마음이 잔잔해져.',
+        '못해도 괜찮아. 대신 ‘다음엔 이렇게’ 한 가지를 찾아보자.',
+        '한 걸음 물러서서 보면, 나는 생각보다 씩씩한 아이야.'
+      ]
+    },
+    {
+      id: 'nervous', emoji: '😰', label: '발표·시험이 떨릴 때', tint: '#DFF1FF', accent: '#5AA7D8',
+      phrases: [
+        '떨리는 건 마음이 준비하고 있다는 신호야. 한 마디씩 천천히!',
+        '친구들은 내 속마음까지 보지 않아. 나는 나답게 하면 충분해.',
+        '길게 내쉬는 숨이 심장을 천천히 뛰게 해. 배에 손 얹고 세 번!',
+        '잘해야 한다는 마음 대신, 해 보는 나를 응원할래. 나는 용감해.'
+      ]
+    },
+    {
+      id: 'angry', emoji: '😡', label: '친구 때문에 화가 날 때', tint: '#FFE2D6', accent: '#F0764F',
+      phrases: [
+        '화가 나는 건 내 마음이 중요하다는 뜻이야. 먼저 숨을 골라 보자.',
+        '하고 싶은 말을 마음속에서 한 번만 천천히 써 보면 마음이 풀려.',
+        '친구의 말과 내 마음을 따로 놓고 보면 조금 더 편안해져.',
+        '착한 척 안 해도 괜찮아. 화난 나도 내가 다독여 줄 수 있어.'
+      ]
+    },
+    {
+      id: 'proud', emoji: '😊', label: '오늘 뿌듯한 일이 있을 때', tint: '#FFF1BF', accent: '#E2B23C',
+      phrases: [
+        '오늘 잘한 나에게 ‘정말 수고했어’라고 말해 주자.',
+        '뿌듯한 마음을 십 초만 느껴 보자. 이 기분이 마음근력을 키워.',
+        '작은 잘함도 크게 기뻐해도 돼. 그게 자존감이 자라는 방법이야.',
+        '이 기분을 기억해 두면 힘든 날 꺼내 쓸 수 있어.'
+      ]
+    },
+    {
+      id: 'thankful', emoji: '🤝', label: '친구에게 고마울 때', tint: '#DCF6E7', accent: '#45B98F',
+      phrases: [
+        '고마운 마음을 알아차린 나, 마음이 참 따뜻하구나.',
+        '말을 못 했다면 내일 한마디만 전해 보자. ‘그거 고마웠어!’',
+        '친구를 소중히 여기는 마음이 나를 더 멋진 사람으로 만들어.',
+        '받은 고마움을 오늘 나도 한 번 나눠 볼래.'
+      ]
+    }
+  ];
+
+  var STICKERS = [
+    { e: '🌟', n: '반짝별' },
+    { e: '🌈', n: '무지개' },
+    { e: '🍀', n: '네잎클로버' },
+    { e: '🧸', n: '곰돌이' },
+    { e: '💖', n: '하트' },
+    { e: '🌻', n: '해바라기' },
+    { e: '🫧', n: '비눗방울' },
+    { e: '🎀', n: '리본' }
+  ];
+
+  var MAX_STICKERS = 30;
+  var MAX_PHRASE = 70;
+  var LS_CARDS = 'huamMindGym.cards.v1';
+  var LS_SOUND = 'huamMindGym.sound.v1';
+  var FONT = '"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
+  var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif';
+
+  /* =========================================================
+     2. Helpers
+     ========================================================= */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+  }
+  function fmtShortDate(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+  function dateStamp(ts) {
+    var d = new Date(ts);
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+  function getSit(id) {
+    for (var i = 0; i < SITUATIONS.length; i++) {
+      if (SITUATIONS[i].id === id) return SITUATIONS[i];
+    }
+    return SITUATIONS[0];
+  }
+  function newId() {
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* =========================================================
+     3. Sound (gentle Web Audio chimes)
+     ========================================================= */
+  var Sound = (function () {
+    var ctx = null;
+    var master = null;
+    var on = true;
+
+    try {
+      if (localStorage.getItem(LS_SOUND) === 'off') on = false;
+    } catch (e) { /* storage blocked: keep default on */ }
+
+    function ensure() {
+      if (ctx) {
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function () {});
+        return ctx;
+      }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.15;
+        master.connect(ctx.destination);
+      } catch (e) {
+        ctx = null;
+      }
+      return ctx;
+    }
+
+    function tone(freq, delay, dur, vol, type) {
+      if (!on) return;
+      var c = ensure();
+      if (!c || !master) return;
+      try {
+        var t = c.currentTime + (delay || 0);
+        var osc = c.createOscillator();
+        var gain = c.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol || 0.5, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      } catch (e) { /* audio is a nicety; never break the app */ }
+    }
+
+    function tap() { tone(540, 0, 0.11, 0.22, 'sine'); }
+    function pick() { tone(660, 0, 0.16, 0.26, 'triangle'); tone(880, 0.09, 0.24, 0.2, 'triangle'); }
+    function stamp() { tone(780, 0, 0.08, 0.26, 'sine'); tone(1040, 0.05, 0.12, 0.16, 'sine'); }
+    function undo() { tone(430, 0, 0.1, 0.2, 'sine'); tone(320, 0.08, 0.16, 0.16, 'sine'); }
+    function save() {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        tone(f, i * 0.085, 0.42, 0.24, 'triangle');
+      });
+    }
+    function toggle() {
+      on = !on;
+      try { localStorage.setItem(LS_SOUND, on ? 'on' : 'off'); } catch (e) {}
+      if (on) { ensure(); tap(); }
+      return on;
+    }
+    function unlock() { ensure(); }
+
+    return {
+      tap: tap, pick: pick, stamp: stamp, undo: undo, save: save,
+      toggle: toggle, unlock: unlock,
+      isOn: function () { return on; }
+    };
+  })();
+
+  /* =========================================================
+     4. Storage
+     ========================================================= */
+  var memCards = null;
+
+  function normalizeSticker(s) {
+    return {
+      emoji: String(s.emoji),
+      x: clamp(Number(s.x) || 50, 0, 100),
+      y: clamp(Number(s.y) || 50, 0, 100),
+      size: clamp(Number(s.size) || 34, 18, 64),
+      rot: Number(s.rot) || 0
+    };
+  }
+
+  function loadCards() {
+    try {
+      var raw = localStorage.getItem(LS_CARDS);
+      if (!raw) return memCards ? memCards.slice() : [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (c) {
+        return c && c.id && typeof c.phrase === 'string';
+      }).map(function (c) {
+        return {
+          id: String(c.id),
+          ts: Number(c.ts) || Date.now(),
+          situation: getSit(String(c.situation || 'mistake')).id,
+          phrase: c.phrase.slice(0, MAX_PHRASE),
+          stickers: Array.isArray(c.stickers)
+            ? c.stickers.filter(function (s) { return s && s.emoji; }).slice(0, MAX_STICKERS).map(normalizeSticker)
+            : []
+        };
+      });
+    } catch (e) {
+      return memCards ? memCards.slice() : [];
+    }
+  }
+
+  function persistCards(list) {
+    memCards = list.slice();
+    try {
+      localStorage.setItem(LS_CARDS, JSON.stringify(list));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* =========================================================
+     5. Elements + state
+     ========================================================= */
+  var els = {
+    stage: $('#stage'),
+    steps: $('#steps'),
+    sitGrid: $('#sitGrid'),
+    pickedChip: $('#pickedChip'),
+    phraseGrid: $('#phraseGrid'),
+    custom: $('#customPhrase'),
+    charCount: $('#charCount'),
+    toStep3: $('#toStep3'),
+    card: $('#previewCard'),
+    cardBody: $('#cardBody'),
+    cardStickers: $('#previewStickers'),
+    palette: $('#palette'),
+    placingHint: $('#placingHint'),
+    undo: $('#undoBtn'),
+    clear: $('#clearBtn'),
+    save: $('#saveBtn'),
+    png: $('#pngBtn'),
+    reset: $('#newBtn'),
+    countChip: $('#countChip'),
+    countNum: $('#countNum'),
+    soundBtn: $('#soundBtn'),
+    overlay: $('#galleryOverlay'),
+    galGrid: $('#galGrid'),
+    galSub: $('#galSub'),
+    closeGallery: $('#closeGallery'),
+    toast: $('#toast'),
+    celebrate: $('#celebrate')
+  };
+
+  var state = {
+    step: 1,
+    maxStep: 1,
+    situation: null,
+    phrase: '',
+    custom: false,
+    stickers: [],
+    activeSticker: null,
+    cardId: newId(),
+    createdAt: Date.now(),
+    saved: false
+  };
+
+  /* =========================================================
+     6. Step navigation
+     ========================================================= */
+  function canGo(n) {
+    if (n === 1) return true;
+    if (n === 2) return !!state.situation;
+    if (n === 3) return !!state.situation && !!state.phrase.trim();
+    return false;
+  }
+
+  function goStep(n) {
+    if (!canGo(n)) return;
+    state.step = n;
+    if (n > state.maxStep) state.maxStep = n;
+
+    $$('.step').forEach(function (s) {
+      s.classList.toggle('is-active', Number(s.dataset.step) === n);
+    });
+    $$('.step-pill').forEach(function (p) {
+      var i = Number(p.dataset.go);
+      p.disabled = i > state.maxStep || !canGo(i);
+      p.classList.toggle('done', i < n);
+      if (i === n) p.setAttribute('aria-current', 'step');
+      else p.removeAttribute('aria-current');
+    });
+
+    els.stage.scrollTop = 0;
+    if (n === 2) renderPhrases();
+    if (n === 3) renderPreview();
+  }
+
+  /* =========================================================
+     7. Step 1 — situations
+     ========================================================= */
+  function buildSituations() {
+    els.sitGrid.innerHTML = SITUATIONS.map(function (s) {
+      return '<button class="sit-btn" type="button" data-id="' + s.id + '" aria-pressed="false" ' +
+        'style="--tint:' + s.tint + ';--accent:' + s.accent + '">' +
+        '<span class="sit-emoji" aria-hidden="true">' + s.emoji + '</span>' +
+        '<span class="sit-label">' + esc(s.label) + '</span>' +
+        '<span class="sit-arrow" aria-hidden="true">›</span>' +
+        '</button>';
+    }).join('');
+
+    $$('.sit-btn', els.sitGrid).forEach(function (btn) {
+      btn.addEventListener('click', function () { pickSituation(btn.dataset.id); });
+    });
+  }
+
+  function pickSituation(id) {
+    var changed = state.situation !== id;
+    state.situation = id;
+
+    if (changed) {
+      state.phrase = '';
+      state.custom = false;
+      state.saved = false;
+      els.custom.value = '';
+      els.charCount.textContent = '0';
+      els.save.textContent = '💌 마음근력 보관함에 담기';
+      if (els.cardStickers) els.cardStickers.innerHTML = '';
+      state.stickers = [];
+    }
+
+    $$('.sit-btn', els.sitGrid).forEach(function (b) {
+      var on = b.dataset.id === id;
+      b.classList.toggle('picked', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+
+    Sound.pick();
+    goStep(2);
+  }
+
+  /* =========================================================
+     8. Step 2 — phrases + custom text
+     ========================================================= */
+  function renderPhrases() {
+    var sit = getSit(state.situation);
+    els.pickedChip.innerHTML =
+      '<span class="chip-emoji" aria-hidden="true">' + sit.emoji + '</span>' +
+      '<span>' + esc(sit.label) + '</span>';
+
+    els.phraseGrid.innerHTML = sit.phrases.map(function (p, i) {
+      return '<button class="phrase-btn" type="button" data-i="' + i + '" aria-pressed="false">' +
+        '<span class="quote" aria-hidden="true">“</span>' + esc(p) +
+        '</button>';
+    }).join('');
+
+    $$('.phrase-btn', els.phraseGrid).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        choosePhrase(sit.phrases[Number(btn.dataset.i)]);
+      });
+    });
+
+    syncPhraseUI();
+  }
+
+  function choosePhrase(text) {
+    state.phrase = text;
+    state.custom = false;
+    state.saved = false;
+    els.custom.value = text;
+    els.charCount.textContent = String(text.length);
+    els.save.textContent = '💌 마음근력 보관함에 담기';
+    syncPhraseUI();
+    Sound.pick();
+  }
+
+  function syncPhraseUI() {
+    $$('.phrase-btn', els.phraseGrid).forEach(function (btn) {
+      var sit = getSit(state.situation);
+      var text = sit.phrases[Number(btn.dataset.i)];
+      var on = !state.custom && !!state.phrase && text === state.phrase;
+      btn.classList.toggle('selected', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    els.toStep3.disabled = !state.phrase.trim();
+    $$('.step-pill').forEach(function (p) {
+      var i = Number(p.dataset.go);
+      p.disabled = i > state.maxStep || !canGo(i);
+    });
+    els.charCount.textContent = String(els.custom.value.length);
+  }
+
+  els.custom.addEventListener('input', function () {
+    state.phrase = els.custom.value;
+    state.custom = true;
+    state.saved = false;
+    els.charCount.textContent = String(els.custom.value.length);
+    els.save.textContent = '💌 마음근력 보관함에 담기';
+    syncPhraseUI();
+  });
+
+  els.toStep3.addEventListener('click', function () {
+    if (!state.phrase.trim()) {
+      toast('먼저 마음에 드는 한마디를 골라 주세요 😊');
+      return;
+    }
+    if (!state.createdAt) state.createdAt = Date.now();
+    Sound.tap();
+    goStep(3);
+  });
+
+  /* =========================================================
+     9. Card rendering
+     ========================================================= */
+  function cardInnerHTML(data) {
+    var sit = getSit(data.situation);
+    var len = data.phrase.length;
+    var ps = len > 52 ? 0.8 : len > 36 ? 0.9 : 1;
+    return '' +
+      '<div class="card-head">' +
+        '<span class="card-emoji" aria-hidden="true">' + sit.emoji + '</span>' +
+        '<span class="card-sit">' + esc(sit.label) + '</span>' +
+      '</div>' +
+      '<div class="card-kicker">오늘의 마음근력 카드</div>' +
+      '<p class="card-phrase" style="--ps:' + ps + '">' + esc(data.phrase) + '</p>' +
+      '<div class="card-foot">' +
+        '<span class="card-date">' + fmtDate(data.ts) + '</span>' +
+        '<span class="card-badge">🌱 마음근력 +1</span>' +
+        '<span class="card-sign">나에게 보내는 응원</span>' +
+      '</div>';
+  }
+
+  function stickerHTML(st) {
+    return '<span class="sticker" style="left:' + st.x.toFixed(2) + '%;top:' + st.y.toFixed(2) +
+      '%;--sz:' + st.size + '">' +
+      '<span class="sticker-glyph" style="--rot:' + st.rot + 'deg">' + st.emoji + '</span></span>';
+  }
+
+  function currentCard() {
+    return {
+      id: state.cardId,
+      ts: state.createdAt || Date.now(),
+      situation: state.situation || 'mistake',
+      phrase: state.phrase.trim() || '나에게 보내는 다정한 한마디',
+      stickers: state.stickers.map(function (s) {
+        return { emoji: s.emoji, x: s.x, y: s.y, size: s.size, rot: s.rot };
+      })
+    };
+  }
+
+  function renderPreview() {
+    var data = currentCard();
+    els.cardBody.innerHTML = cardInnerHTML(data);
+    els.cardStickers.innerHTML = data.stickers.map(stickerHTML).join('');
+    els.card.setAttribute('aria-label', '마음근력 카드 미리보기: ' + data.phrase);
+    els.card.classList.toggle('placed', data.stickers.length > 0);
+    els.save.textContent = state.saved
+      ? '💌 보관함에 다시 담기'
+      : '💌 마음근력 보관함에 담기';
+    refreshCardScales();
+  }
+
+  /* ---------- card scale (container-relative sizing) ---------- */
+  var ro = null;
+  function setCs(el) {
+    var w = el.clientWidth;
+    if (w > 0) el.style.setProperty('--cs', (w / 360).toFixed(4));
+  }
+  function refreshCardScales() {
+    if (ro) ro.disconnect();
+    $$('.card').forEach(function (el) {
+      setCs(el);
+      if (ro) ro.observe(el);
+    });
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.target && en.target.clientWidth > 0) setCs(en.target);
+      });
+    });
+  }
+  window.addEventListener('resize', refreshCardScales);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(refreshCardScales, 120);
+  });
+
+  /* =========================================================
+     10. Stickers
+     ========================================================= */
+  function buildPalette() {
+    els.palette.innerHTML = STICKERS.map(function (s) {
+      return '<button class="sticker-btn" type="button" data-emoji="' + s.e + '" data-name="' + esc(s.n) +
+        '" aria-pressed="false" aria-label="' + esc(s.n) + ' 스티커 붙이기">' +
+        '<span aria-hidden="true">' + s.e + '</span></button>';
+    }).join('');
+
+    $$('.sticker-btn', els.palette).forEach(function (btn) {
+      btn.addEventListener('click', function () { useSticker(btn); });
+    });
+  }
+
+  function useSticker(btn) {
+    var emoji = btn.dataset.emoji;
+    var wasActive = btn.classList.contains('active');
+
+    $$('.sticker-btn', els.palette).forEach(function (b) {
+      b.classList.toggle('active', b === btn && !wasActive);
+      b.setAttribute('aria-pressed', String(b === btn && !wasActive));
+    });
+    state.activeSticker = wasActive ? null : emoji;
+
+    var name = btn.dataset.name || '스티커';
+    if (state.activeSticker) {
+      els.placingHint.textContent = '‘' + name + '’ 스티커를 골랐어요. 카드에 톡 누르면 그 자리에 붙어요!';
+      els.card.classList.add('placing');
+      addSticker(emoji, 12 + Math.random() * 76, 24 + Math.random() * 62);
+    } else {
+      els.placingHint.textContent = '스티커를 고르면 카드에 붙일 수 있어요.';
+      els.card.classList.remove('placing');
+      Sound.tap();
+    }
+  }
+
+  function addSticker(emoji, x, y) {
+    if (state.stickers.length >= MAX_STICKERS) {
+      toast('스티커가 가득 찼어요! 하나 지우고 다시 붙여요 😊');
+      Sound.undo();
+      return;
+    }
+    var st = {
+      emoji: emoji,
+      x: clamp(x, 6, 94),
+      y: clamp(y, 8, 92),
+      size: 30 + Math.round(Math.random() * 12),
+      rot: Math.round(Math.random() * 40 - 20)
+    };
+    state.stickers.push(st);
+    appendStickerEl(st);
+    els.card.classList.toggle('placed', true);
+    Sound.stamp();
+  }
+
+  function appendStickerEl(st) {
+    var wrap = document.createElement('span');
+    wrap.className = 'sticker';
+    wrap.style.left = st.x.toFixed(2) + '%';
+    wrap.style.top = st.y.toFixed(2) + '%';
+    wrap.style.setProperty('--sz', st.size);
+
+    var glyph = document.createElement('span');
+    glyph.className = 'sticker-glyph';
+    glyph.style.setProperty('--rot', st.rot + 'deg');
+    glyph.textContent = st.emoji;
+    glyph.setAttribute('aria-hidden', 'true');
+
+    wrap.appendChild(glyph);
+    els.cardStickers.appendChild(wrap);
+    setCs(els.card);
+  }
+
+  els.card.addEventListener('click', function (ev) {
+    if (!state.activeSticker) {
+      if (state.stickers.length === 0) toast('아래에서 스티커를 먼저 골라 봐요!');
+      return;
+    }
+    var r = els.card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var x = ((ev.clientX - r.left) / r.width) * 100;
+    var y = ((ev.clientY - r.top) / r.height) * 100;
+    addSticker(state.activeSticker, x, y);
+  });
+
+  els.card.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    if (!state.activeSticker) { toast('아래에서 스티커를 먼저 골라 봐요!'); return; }
+    addSticker(state.activeSticker, 20 + Math.random() * 60, 20 + Math.random() * 60);
+  });
+
+  els.undo.addEventListener('click', function () {
+    if (!state.stickers.length) {
+      toast('지울 스티커가 아직 없어요.');
+      return;
+    }
+    state.stickers.pop();
+    if (els.cardStickers.lastElementChild) els.cardStickers.removeChild(els.cardStickers.lastElementChild);
+    Sound.undo();
+    if (!state.stickers.length) els.card.classList.remove('placed');
+  });
+
+  els.clear.addEventListener('click', function () {
+    if (!state.stickers.length) {
+      toast('지울 스티커가 아직 없어요.');
+      return;
+    }
+    state.stickers = [];
+    els.cardStickers.innerHTML = '';
+    els.card.classList.remove('placed');
+    Sound.undo();
+    toast('스티커를 모두 지웠어요.');
+  });
+
+  /* =========================================================
+     11. Save / count / gallery
+     ========================================================= */
+  function refreshCount() {
+    var n = loadCards().length;
+    els.countNum.textContent = String(n);
+    els.countChip.setAttribute('aria-label', '마음근력 보관함 열기, 모은 카드 ' + n + '장');
+  }
+
+  function saveCurrentCard() {
+    var data = currentCard();
+    if (!data.phrase.trim()) {
+      toast('한마디를 먼저 골라 주세요 😊');
+      goStep(2);
+      return;
+    }
+    var cards = loadCards();
+    var idx = -1;
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].id === data.id) { idx = i; break; }
+    }
+    if (idx >= 0) cards[idx] = data;
+    else cards.unshift(data);
+
+    var ok = persistCards(cards);
+    state.saved = true;
+    refreshCount();
+    els.save.textContent = '💌 보관함에 다시 담기';
+    Sound.save();
+    celebrate();
+    toast(ok
+      ? (idx >= 0 ? '보관함의 카드를 새로 담았어요! 💌' : '마음근력 보관함에 담았어요! 💌')
+      : '보관함에 담았어요! (이 기기에서는 저장 공간이 잠깐 막혀 있어요)');
+  }
+
+  els.save.addEventListener('click', saveCurrentCard);
+
+  function renderGallery() {
+    var cards = loadCards();
+    els.galSub.textContent = cards.length
+      ? '모아 둔 카드 ' + cards.length + '장 · 마음근력이 쑥쑥 자라고 있어요 🌱'
+      : '아직 담은 카드가 없어요.';
+
+    if (!cards.length) {
+      els.galGrid.innerHTML =
+        '<div class="gal-empty">' +
+          '<div class="gal-empty-emoji" aria-hidden="true">💌</div>' +
+          '<p>첫 마음근력 카드를 만들어 볼까요?<br>오늘의 마음에 다정한 한마디를 붙여 봐요.</p>' +
+          '<button class="primary-btn" type="button" data-make="1">카드 만들기</button>' +
+        '</div>';
+      var makeBtn = $('[data-make]', els.galGrid);
+      if (makeBtn) makeBtn.addEventListener('click', function () {
+        closeGallery();
+        if (!state.phrase.trim()) {
+          resetDraft();
+          goStep(1);
+        }
+      });
+      refreshCardScales();
+      return;
+    }
+
+    els.galGrid.innerHTML = cards.map(function (c) {
+      return '<article class="gal-item">' +
+        '<div class="card mini-card">' +
+          '<div class="card-body">' + cardInnerHTML(c) + '</div>' +
+          '<div class="card-stickers">' + c.stickers.map(stickerHTML).join('') + '</div>' +
+        '</div>' +
+        '<div class="gal-meta">' +
+          '<span class="gal-date">' + esc(fmtShortDate(c.ts)) + '</span>' +
+          '<span class="gal-btns">' +
+            '<button class="mini-btn" type="button" data-dl="' + esc(c.id) + '" aria-label="이 카드를 사진으로 저장">⬇️</button>' +
+            '<button class="mini-btn" type="button" data-del="' + esc(c.id) + '" aria-label="이 카드 지우기">🗑️</button>' +
+          '</span>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    $$('[data-dl]', els.galGrid).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var found = null;
+        loadCards().forEach(function (c) { if (c.id === b.dataset.dl) found = c; });
+        if (found) downloadCard(found);
+      });
+    });
+
+    $$('[data-del]', els.galGrid).forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!window.confirm('이 카드를 보관함에서 지울까요?')) return;
+        var rest = loadCards().filter(function (c) { return c.id !== b.dataset.del; });
+        persistCards(rest);
+        refreshCount();
+        renderGallery();
+        Sound.undo();
+        toast('카드를 보관함에서 지웠어요.');
+      });
+    });
+
+    refreshCardScales();
+  }
+
+  function openGallery() {
+    els.overlay.hidden = false;
+    renderGallery();
+    Sound.tap();
+    setTimeout(function () {
+      if (els.closeGallery) els.closeGallery.focus();
+    }, 30);
+  }
+  function closeGallery() {
+    els.overlay.hidden = true;
+    Sound.undo();
+  }
+
+  els.countChip.addEventListener('click', openGallery);
+  els.closeGallery.addEventListener('click', closeGallery);
+  els.overlay.addEventListener('click', function (ev) {
+    if (ev.target === els.overlay) closeGallery();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !els.overlay.hidden) closeGallery();
+  });
+
+  /* =========================================================
+     12. Reset / new card
+     ========================================================= */
+  function resetDraft() {
+    state.situation = null;
+    state.phrase = '';
+    state.custom = false;
+    state.stickers = [];
+    state.activeSticker = null;
+    state.saved = false;
+    state.maxStep = 1;
+    state.cardId = newId();
+    state.createdAt = Date.now();
+
+    els.custom.value = '';
+    els.charCount.textContent = '0';
+    els.phraseGrid.innerHTML = '';
+    els.pickedChip.innerHTML = '';
+    els.cardStickers.innerHTML = '';
+    els.card.classList.remove('placing', 'placed');
+    els.cardBody.innerHTML = '';
+    els.placingHint.textContent = '스티커를 고르면 카드에 붙일 수 있어요.';
+    els.save.textContent = '💌 마음근력 보관함에 담기';
+    els.toStep3.disabled = true;
+    $$('.sticker-btn', els.palette).forEach(function (b) {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    $$('.sit-btn', els.sitGrid).forEach(function (b) {
+      b.classList.remove('picked');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    $$('.step-pill').forEach(function (p) {
+      p.classList.remove('done');
+      p.disabled = Number(p.dataset.go) > 1;
+      p.removeAttribute('aria-current');
+    });
+    var first = $('.step-pill[data-go="1"]');
+    if (first) first.setAttribute('aria-current', 'step');
+    state.step = 1;
+    $$('.step').forEach(function (s) {
+      s.classList.toggle('is-active', Number(s.dataset.step) === 1);
+    });
+    els.stage.scrollTop = 0;
+  }
+
+  els.reset.addEventListener('click', function () {
+    if (!window.confirm('지금 만든 카드를 그만두고 새 카드를 만들까요?\n(보관함에 담은 카드는 그대로 있어요.)')) return;
+    Sound.tap();
+    resetDraft();
+    goStep(1);
+  });
+
+  /* =========================================================
+     13. Toast + celebration
+     ========================================================= */
+  var toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      els.toast.classList.remove('show');
+    }, 2200);
+  }
+
+  function celebrate() {
+    var pool = ['🎉', '💖', '✨', '🌟', '🌈', '💌', '🍀', '🎀'];
+    for (var i = 0; i < 12; i++) {
+      (function (i) {
+        var s = document.createElement('span');
+        s.className = 'confetti';
+        s.textContent = pool[i % pool.length];
+        s.style.left = (8 + Math.random() * 84) + '%';
+        s.style.bottom = (Math.random() * 20) + '%';
+        s.style.fontSize = (14 + Math.random() * 12) + 'px';
+        s.style.animationDelay = (Math.random() * 0.35) + 's';
+        els.celebrate.appendChild(s);
+        setTimeout(function () {
+          if (s.parentNode) s.parentNode.removeChild(s);
+        }, 2600);
+      })(i);
+    }
+  }
+
+  /* =========================================================
+     14. Canvas → PNG
+     ========================================================= */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, rr);
+      return;
+    }
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  function softBlob(ctx, x, y, r, color) {
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function wrapWords(ctx, text, maxW) {
+    var words = String(text).replace(/\s+/g, ' ').split(' ');
+    var lines = [];
+    var line = '';
+    function flush() {
+      if (line.trim()) lines.push(line.trim());
+      line = '';
+    }
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      if (!word) continue;
+      var test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width <= maxW) {
+        line = test;
+        continue;
+      }
+      if (ctx.measureText(word).width <= maxW) {
+        flush();
+        line = word;
+        continue;
+      }
+      /* a single very long word: break it by characters */
+      flush();
+      var piece = '';
+      var chars = Array.from(word);
+      for (var j = 0; j < chars.length; j++) {
+        var next = piece + chars[j];
+        if (piece && ctx.measureText(next).width > maxW) {
+          lines.push(piece);
+          piece = chars[j];
+        } else {
+          piece = next;
+        }
+      }
+      line = piece;
+    }
+    flush();
+    return lines.length ? lines : [''];
+  }
+
+  function drawCard(canvas, data) {
+    var W = 900;
+    var H = 1200;
+    var U = W / 360;
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var sit = getSit(data.situation);
+
+    /* background */
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#FFF8E4');
+    bg.addColorStop(0.52, '#FFEEE3');
+    bg.addColorStop(1, '#E8FBF1');
+    roundRectPath(ctx, 0, 0, W, H, 0);
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    softBlob(ctx, 90, 110, 250, 'rgba(255,222,130,0.6)');
+    softBlob(ctx, W - 40, H - 90, 300, 'rgba(150,232,200,0.5)');
+    softBlob(ctx, W - 70, 150, 180, 'rgba(255,190,175,0.45)');
+    softBlob(ctx, 60, H - 120, 200, 'rgba(215,205,255,0.35)');
+    ctx.restore();
+
+    /* dashed frame */
+    ctx.save();
+    ctx.setLineDash([16, 12]);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(232,120,95,0.34)';
+    roundRectPath(ctx, 36, 36, W - 72, H - 72, 48);
+    ctx.stroke();
+    ctx.restore();
+
+    /* header: emoji bubble */
+    ctx.save();
+    ctx.shadowColor = 'rgba(180,130,100,0.18)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.beginPath();
+    ctx.arc(126, 140, 54, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(126, 140, 54, 0, Math.PI * 2);
+    ctx.strokeStyle = sit.accent + '55';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.font = '58px ' + EMOJI_FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sit.emoji, 126, 146);
+
+    /* header: labels */
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#4A3A34';
+    ctx.font = '800 31px ' + FONT;
+    ctx.fillText(sit.label, 200, 132);
+
+    ctx.fillStyle = 'rgba(226,100,74,0.85)';
+    ctx.font = '800 20px ' + FONT;
+    ctx.fillText('오늘의 마음근력 카드', 200, 168);
+
+    /* phrase */
+    var maxW = 706;
+    var size = 60;
+    var lines = [];
+    for (; size >= 36; size -= 3) {
+      ctx.font = '800 ' + size + 'px ' + FONT;
+      lines = wrapWords(ctx, data.phrase, maxW);
+      if (lines.length <= 4) break;
+    }
+    if (size < 36) size = 36;
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    lines = wrapWords(ctx, data.phrase, maxW);
+
+    var lh = size * 1.5;
+    var cy = 620;
+
+    /* decorative triple dots */
+    var topY = cy - (lines.length * lh) / 2 - 34;
+    ctx.fillStyle = 'rgba(226,112,90,0.35)';
+    [-18, 0, 18].forEach(function (dx) {
+      ctx.beginPath();
+      ctx.arc(W / 2 + dx, topY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#3C2E29';
+    var y = cy - ((lines.length - 1) * lh) / 2;
+    lines.forEach(function (l) {
+      ctx.fillText(l, W / 2, y);
+      y += lh;
+    });
+
+    /* footer */
+    ctx.strokeStyle = 'rgba(120,95,85,0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(100, 986);
+    ctx.lineTo(800, 986);
+    ctx.stroke();
+
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillStyle = '#8C7A72';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmtDate(data.ts), 100, 1028);
+    ctx.textAlign = 'right';
+    ctx.fillText('나에게 보내는 응원', 800, 1028);
+
+    /* badge */
+    var bw = 290;
+    var bh = 62;
+    var bx = (W - bw) / 2;
+    var by = 1050;
+    roundRectPath(ctx, bx, by, bw, bh, 33);
+    ctx.fillStyle = '#FFE9B0';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(233,176,74,0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#96660F';
+    ctx.font = '800 26px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🌱 마음근력 +1', W / 2, by + bh / 2 + 1);
+
+    /* brand */
+    ctx.fillStyle = 'rgba(120,100,90,0.5)';
+    ctx.font = '600 18px ' + FONT;
+    ctx.fillText('후암초 3학년 · 마음근력 놀이터', W / 2, 1146);
+
+    /* stickers */
+    (data.stickers || []).forEach(function (st) {
+      ctx.save();
+      ctx.translate((st.x / 100) * W, (st.y / 100) * H);
+      ctx.rotate(((st.rot || 0) * Math.PI) / 180);
+      ctx.font = (st.size * U) + 'px ' + EMOJI_FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(st.emoji, 0, 0);
+      ctx.restore();
+    });
+  }
+
+  function downloadCard(data) {
+    try {
+      var canvas = document.createElement('canvas');
+      drawCard(canvas, data);
+      var filename = '마음근력카드_' + dateStamp(data.ts) + '.png';
+
+      var trigger = function (url) {
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }, 60);
+      };
+
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) {
+            trigger(canvas.toDataURL('image/png'));
+            return;
+          }
+          var url = URL.createObjectURL(blob);
+          trigger(url);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
+        }, 'image/png');
+      } else {
+        trigger(canvas.toDataURL('image/png'));
+      }
+      toast('🖼️ 카드를 사진으로 저장했어요! 사진이 열리면 길게 눌러 저장할 수 있어요.');
+    } catch (e) {
+      toast('사진 저장이 잘 안 됐어요. 다시 한 번 눌러 볼까요?');
+    }
+  }
+
+  els.png.addEventListener('click', function () {
+    Sound.tap();
+    downloadCard(currentCard());
+  });
+
+  /* =========================================================
+     15. Sound button
+     ========================================================= */
+  function syncSoundBtn() {
+    var on = Sound.isOn();
+    els.soundBtn.textContent = on ? '🔊' : '🔇';
+    els.soundBtn.setAttribute('aria-pressed', String(on));
+    els.soundBtn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+  }
+  els.soundBtn.addEventListener('click', function () {
+    Sound.toggle();
+    syncSoundBtn();
+  });
+  document.addEventListener('pointerdown', function () { Sound.unlock(); }, { once: true });
+
+  /* =========================================================
+     16. Boot
+     ========================================================= */
+  buildSituations();
+  buildPalette();
+  refreshCount();
+  syncSoundBtn();
+  $$('.step-pill').forEach(function (p) {
+    p.addEventListener('click', function () {
+      if (!p.disabled) goStep(Number(p.dataset.go));
+    });
+  });
+  $$('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () { goStep(Number(b.dataset.back)); });
+  });
+  refreshCardScales();
+  goStep(1);
+
+  /* tiny hook for automated tests / debugging (no user-facing effect) */
+  window.__mindGym = {
+    getState: function () {
+      return {
+        step: state.step,
+        situation: state.situation,
+        phrase: state.phrase,
+        stickers: state.stickers.length,
+        saved: state.saved,
+        musicOn: Sound.isOn()
+      };
+    },
+    drawCard: drawCard,
+    loadCards: loadCards
+  };
+})();
+</script>
+</body>
+</html>

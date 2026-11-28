@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ea">
+<meta name="description" content="후암초등학교 교실에서 1~2분, 싱잉볼 소리와 함께하는 마음근력 루틴 — 아침 4가지 · 쉬는 시간 3가지 · 시험 전 2가지 · 하교 전 2가지">
+<title>교실 마음근력 루틴 · 마음근력 놀이터</title>
+<style>
+  /* ===================== 기본 ===================== */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root{
+    --ink:        #2e3a33;
+    --ink-soft:   #5b6a61;
+    --ink-faint:  #87948b;
+    --card:       #fffdf7;
+    --line:       rgba(107,125,110,.16);
+    --sage:       #7f9c86;
+    --sage-deep:  #4e6b58;
+    --gold:       #c9a24a;
+    --accent:     #5f8a72;
+    --tint:       #e6f0e6;
+    --shadow:     0 16px 36px rgba(72,86,72,.10);
+    --shadow-soft:0 6px 18px rgba(72,86,72,.07);
+    --ring:       clamp(186px, 52vmin, 420px);
+  }
+
+  html, body { height: 100%; }
+
+  body{
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
+                 "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system,
+                 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    background:
+      radial-gradient(90% 62% at 10% -4%,  #fff9ea 0%, rgba(255,249,234,0) 58%),
+      radial-gradient(84% 58% at 96% 4%,   #e9f1e5 0%, rgba(233,241,229,0) 60%),
+      radial-gradient(70% 50% at 50% 108%, #f6ead2 0%, rgba(246,234,210,0) 62%),
+      linear-gradient(168deg, #fbf6ea 0%, #f7f2e3 46%, #eef3e7 100%);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  button, a, summary { font-family: inherit; }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
+
+  /* ===================== 배경 ===================== */
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; animation: float 30s ease-in-out infinite alternate; }
+  .b1 { width: 62vmin; height: 62vmin; left: -18vmin; top: -16vmin;
+        background: radial-gradient(circle at 45% 45%, rgba(255,238,199,.75), rgba(255,238,199,0) 68%); }
+  .b2 { width: 54vmin; height: 54vmin; right: -14vmin; top: 4vmin;
+        background: radial-gradient(circle at 50% 50%, rgba(212,230,211,.70), rgba(212,230,211,0) 68%); }
+  .b3 { width: 66vmin; height: 66vmin; left: 32%; bottom: -32vmin;
+        background: radial-gradient(circle at 50% 50%, rgba(233,222,197,.60), rgba(233,222,197,0) 70%); }
+  @keyframes float {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to   { transform: translate3d(12px,-16px,0) scale(1.05); }
+  }
+
+  /* ===================== 상단 HUD ===================== */
+  .hud{
+    position: relative;
+    z-index: 5;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px clamp(12px, 2.4vw, 26px) 4px;
+  }
+  .hud-btn{
+    flex: 0 0 auto;
+    width: clamp(44px, 4.8vmin, 54px);
+    height: clamp(44px, 4.8vmin, 54px);
+    display: grid;
+    place-items: center;
+    font-size: clamp(19px, 2.2vmin, 24px);
+    line-height: 1;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255,253,247,.88);
+    box-shadow: var(--shadow-soft);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease;
+  }
+  .hud-btn:hover { background: #fff; }
+  .hud-btn:active { transform: scale(.94); }
+  .hud-btn.off { opacity: .5; }
+
+  .hud-mid { flex: 1 1 auto; min-width: 0; text-align: center; }
+  .hud-t{
+    display: block;
+    font-size: clamp(10.5px, 1.3vmin, 13px);
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: var(--ink-faint);
+  }
+  .hud-s{
+    display: block;
+    margin-top: 2px;
+    font-size: clamp(12px, 1.5vmin, 15px);
+    font-weight: 700;
+    color: var(--sage-deep);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===================== 화면 공통 ===================== */
+  .stage{ position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; }
+
+  .screen{
+    flex: 1 1 auto;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active{
+    display: flex;
+    animation: screenIn .42s cubic-bezier(.22,.9,.3,1) both;
+  }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ===================== 시작 화면 ===================== */
+  .wrap{
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: clamp(4px,1vh,10px) clamp(14px,2.8vw,30px) clamp(20px,3vh,36px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.2vh, 24px);
+  }
+
+  .hero{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+  .badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255,253,247,.9);
+    box-shadow: var(--shadow-soft);
+    color: #7a6a45;
+    font-weight: 800;
+    font-size: clamp(11px, 1.45vmin, 14px);
+    letter-spacing: .02em;
+  }
+  .hero h1{
+    margin: 2px 0 0;
+    font-size: clamp(24px, 4.2vmin, 44px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    color: #2b3a31;
+  }
+  .hero .lede{
+    margin: 0;
+    max-width: 48ch;
+    font-size: clamp(13px, 1.85vmin, 18.5px);
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .hero-actions{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .pill-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: clamp(13px, 1.7vmin, 16.5px);
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .pill-btn:active { transform: scale(.97); }
+
+  .preview-btn{
+    border: 1.5px solid rgba(201,162,74,.45);
+    background: rgba(255,250,236,.92);
+    color: #8a6a24;
+    box-shadow: 0 4px 14px rgba(201,162,74,.16);
+  }
+  .preview-btn.ringing { animation: previewPulse .9s ease; }
+  @keyframes previewPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(201,162,74,.45); }
+    100% { box-shadow: 0 0 0 24px rgba(201,162,74,0); }
+  }
+
+  .random-btn{
+    border: 1.5px solid rgba(95,138,114,.45);
+    background: linear-gradient(180deg, #edf5ee, #e2eee5);
+    color: #3f6651;
+    box-shadow: 0 6px 16px rgba(95,138,114,.16);
+  }
+  .random-btn .dice { display: inline-block; font-size: 1.15em; }
+  .random-btn.spin .dice { animation: diceSpin .55s ease-in-out; }
+  @keyframes diceSpin {
+    0%   { transform: rotate(0deg) scale(1); }
+    55%  { transform: rotate(200deg) scale(1.15); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  /* 섹션 */
+  .section { display: flex; flex-direction: column; gap: 10px; }
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 0 4px;
+  }
+  .section-head h2{
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(16px, 2vmin, 22px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .section-head .count{
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(255,253,247,.9);
+    border: 1px solid var(--line);
+    color: var(--ink-faint);
+    font-size: clamp(10.5px, 1.25vmin, 12.5px);
+    font-weight: 800;
+  }
+  .section-head p{
+    margin: 0;
+    font-size: clamp(12px, 1.45vmin, 15.5px);
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* 카드 */
+  .cards{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(12px, 1.6vmin, 18px);
+  }
+
+  .card{
+    position: relative;
+    flex: 1 1 268px;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(16px, 2.2vmin, 24px) clamp(15px, 2.2vmin, 22px) clamp(14px, 2vmin, 20px);
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card::before{
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--accent) 0%, rgba(255,255,255,0) 88%);
+  }
+
+  .card-top{ display: flex; align-items: center; gap: clamp(10px, 1.6vmin, 15px); }
+  .icon{
+    flex: 0 0 auto;
+    width: clamp(46px, 5.6vmin, 58px);
+    height: clamp(46px, 5.6vmin, 58px);
+    display: grid;
+    place-items: center;
+    border-radius: 19px;
+    background: var(--tint);
+    font-size: clamp(23px, 3vmin, 30px);
+    line-height: 1;
+  }
+  .titles{ min-width: 0; }
+  .titles h3{
+    margin: 0;
+    font-size: clamp(16.5px, 2.2vmin, 22px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.25;
+  }
+  .titles .tag{
+    margin: 3px 0 0;
+    font-size: clamp(12px, 1.48vmin, 14px);
+    line-height: 1.42;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .mini{
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mini li{
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: clamp(12.5px, 1.55vmin, 15px);
+    line-height: 1.45;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .mini .n{
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
+  .script{
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .script summary{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    list-style: none;
+    cursor: pointer;
+    font-size: clamp(12px, 1.45vmin, 14px);
+    font-weight: 800;
+    color: var(--ink-faint);
+  }
+  .script summary::-webkit-details-marker { display: none; }
+  .script summary::after{
+    content: "▾";
+    font-size: 11px;
+    transition: transform .2s ease;
+  }
+  .script[open] summary::after { transform: rotate(180deg); }
+  .script[open] summary { color: var(--accent); }
+  .script p{
+    margin: 7px 0 0;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--tint);
+    font-size: clamp(12.5px, 1.48vmin, 14.5px);
+    line-height: 1.6;
+    font-weight: 600;
+    color: #48564c;
+  }
+
+  .card-foot{
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding-top: 8px;
+  }
+  .dur{
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: #f1ecdd;
+  }
+  .dur button{
+    min-width: 54px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: clamp(13px, 1.52vmin, 15px);
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .dur button[aria-pressed="true"]{
+    background: #fffdf7;
+    color: var(--accent);
+    box-shadow: 0 3px 10px rgba(72,86,72,.13);
+  }
+  .start-btn{
+    flex: 1 1 120px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    font-size: clamp(14px, 1.66vmin, 16.5px);
+    font-weight: 800;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(72,86,72,.18);
+    transition: transform .12s ease, filter .2s ease;
+  }
+  .start-btn:hover { filter: brightness(1.05); }
+  .start-btn:active { transform: scale(.97); }
+
+  .foot-tip{
+    margin: 0;
+    text-align: center;
+    font-size: clamp(11.5px, 1.35vmin, 14px);
+    font-weight: 600;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+
+  /* ===================== 진행 화면 ===================== */
+  #playScreen{
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.6vh, 18px);
+    padding: clamp(4px, 1vh, 14px) clamp(12px, 3vw, 32px) clamp(10px, 2vh, 24px);
+  }
+  #playScreen.active { display: flex; }
+
+  .play-head{
+    width: 100%;
+    max-width: 1180px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .routine-chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 16px 7px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: rgba(255,253,247,.92);
+    box-shadow: var(--shadow-soft);
+    font-size: clamp(13.5px, 1.8vmin, 19px);
+    font-weight: 800;
+    min-width: 0;
+  }
+  .routine-chip .em { font-size: clamp(17px, 2.2vmin, 24px); line-height: 1; }
+  .routine-chip .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .pips{ display: flex; align-items: center; gap: clamp(6px, 1vw, 12px); }
+  .pip{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(11.5px, 1.4vmin, 14px);
+    font-weight: 800;
+    color: var(--ink-faint);
+    transition: color .2s ease;
+  }
+  .pip .d{
+    width: clamp(22px, 2.7vmin, 30px);
+    height: clamp(22px, 2.7vmin, 30px);
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: rgba(255,255,255,.72);
+    font-size: clamp(11px, 1.3vmin, 13.5px);
+    transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+  }
+  .pip.on { color: var(--accent); }
+  .pip.on .d{
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+    transform: scale(1.06);
+    box-shadow: 0 0 0 4px rgba(120,150,128,.10);
+  }
+  .pip.done { color: var(--sage-deep); }
+  .pip.done .d{ border-color: var(--accent); background: var(--accent); color: #fff; }
+  @media (max-width: 760px) { .pip .lbl { display: none; } }
+
+  .pause-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f8e6c8;
+    color: #8a6420;
+    font-size: clamp(11.5px, 1.4vmin, 14px);
+    font-weight: 800;
+  }
+  .pause-badge[hidden] { display: none; }
+
+  .play-main{
+    width: 100%;
+    max-width: 1180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(14px, 4vmin, 54px);
+  }
+
+  /* 링 타이머 */
+  .ring-wrap{
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--ring);
+    height: var(--ring);
+    display: grid;
+    place-items: center;
+  }
+  .halo{
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, var(--tint), rgba(255,255,255,0) 68%);
+    animation: breathe 9s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(.95); opacity: .55; }
+    50%      { transform: scale(1.04); opacity: .95; }
+  }
+  #playScreen.listening .halo { animation-duration: 4.2s; }
+  #playScreen.paused .halo { animation-play-state: paused; }
+
+  .ring{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+  .ring .track{ stroke: rgba(126,148,132,.15); }
+  .ring .fg{
+    stroke: var(--accent);
+    transition: stroke .3s ease;
+    filter: drop-shadow(0 2px 6px rgba(90,120,100,.18));
+  }
+
+  .ring-center{
+    position: relative;
+    text-align: center;
+    padding-bottom: 2%;
+  }
+  .rc-step{
+    font-size: calc(var(--ring) * .085);
+    font-weight: 800;
+    letter-spacing: .16em;
+    color: var(--accent);
+    transition: color .3s ease;
+  }
+  .rc-time{
+    margin-top: 4px;
+    font-size: calc(var(--ring) * .33);
+    font-weight: 800;
+    line-height: .92;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .rc-unit{
+    margin-top: 6px;
+    font-size: calc(var(--ring) * .07);
+    font-weight: 700;
+    color: var(--ink-faint);
+  }
+
+  /* 안내 문구 */
+  .instruction{
+    flex: 1 1 320px;
+    min-width: 0;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(6px, 1.1vh, 12px);
+  }
+  .instruction.pop > * { animation: popIn .45s cubic-bezier(.2,.8,.3,1) both; }
+  .instruction.pop .ins-title { animation-delay: .04s; }
+  .instruction.pop .ins-desc  { animation-delay: .09s; }
+  .instruction.pop .ins-cue   { animation-delay: .14s; }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .ins-step{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: clamp(11.5px, 1.4vmin, 14px);
+    font-weight: 800;
+    letter-spacing: .05em;
+  }
+  .ins-title{
+    margin: 0;
+    font-size: clamp(22px, 3.1vw, 54px);
+    line-height: 1.22;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    color: #2a3830;
+    text-wrap: balance;
+  }
+  .ins-desc{
+    margin: 0;
+    font-size: clamp(15px, 1.55vw, 28px);
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .ins-cue{
+    margin: 2px 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(120,143,124,.42);
+    background: rgba(255,255,255,.72);
+    font-size: clamp(12.5px, 1.35vw, 20px);
+    font-weight: 800;
+    color: var(--sage-deep);
+  }
+  .ins-cue[hidden] { display: none; }
+
+  @media (max-width: 860px) {
+    .instruction{ align-items: center; text-align: center; }
+    .ins-cue{ justify-content: center; }
+  }
+
+  /* 호흡 안내 */
+  .breath{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(360px, 92%);
+    gap: clamp(12px, 2vmin, 22px);
+    padding: clamp(8px, 1.2vh, 16px) clamp(18px, 2.6vmin, 32px) clamp(8px, 1.2vh, 16px) clamp(10px, 1.8vmin, 20px);
+    border-radius: 28px;
+    border: 1.5px solid var(--line);
+    background: rgba(255,253,247,.88);
+    box-shadow: var(--shadow-soft);
+  }
+  .breath[hidden] { display: none; }
+  .breath-orb{
+    flex: 0 0 auto;
+    width: clamp(64px, 13vmin, 180px);
+    height: clamp(64px, 13vmin, 180px);
+    display: grid;
+    place-items: center;
+  }
+  .breath-dot{
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.55);
+    background:
+      radial-gradient(circle at 34% 26%, rgba(255,255,255,.92) 0%, rgba(255,255,255,.28) 26%, rgba(255,255,255,0) 46%),
+      var(--accent);
+    box-shadow: 0 10px 26px rgba(70,90,74,.22), inset 0 -8px 18px rgba(0,0,0,.10);
+    transform: scale(.66);
+    will-change: transform;
+  }
+  .breath-txt b{
+    display: block;
+    font-size: clamp(16px, 2.3vmin, 28px);
+    font-weight: 800;
+    color: var(--sage-deep);
+  }
+  .breath-txt span{
+    display: block;
+    margin-top: 2px;
+    font-size: clamp(13px, 1.7vmin, 20px);
+    font-weight: 700;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 520px) {
+    .breath-orb{ width: 56px; height: 56px; }
+    .breath{ padding: 6px 14px 6px 8px; gap: 10px; }
+  }
+
+  /* 소리 듣기 안내 */
+  .listen{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 18px 7px 10px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(201,162,74,.32);
+    background: rgba(255,251,240,.9);
+    box-shadow: var(--shadow-soft);
+  }
+  .listen[hidden] { display: none; }
+  .listen-rings{
+    position: relative;
+    width: clamp(32px, 4vmin, 40px);
+    height: clamp(32px, 4vmin, 40px);
+    display: grid;
+    place-items: center;
+  }
+  .listen-rings .bell{ font-size: clamp(17px, 2.2vmin, 21px); line-height: 1; }
+  .listen-rings i{
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(201,162,74,.55);
+    opacity: 0;
+  }
+  .listen.run .listen-rings i { animation: ripple 2.6s ease-out infinite; }
+  .listen.run .listen-rings i:nth-child(2) { animation-delay: .8s; }
+  .listen.run .listen-rings i:nth-child(3) { animation-delay: 1.6s; }
+  @keyframes ripple {
+    0%   { transform: scale(.42); opacity: .9; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+  .listen b{
+    font-size: clamp(12.5px, 1.45vmin, 16.5px);
+    font-weight: 800;
+    color: #8a6a24;
+  }
+
+  /* 컨트롤 */
+  .controls{
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(8px, 1.4vw, 14px);
+  }
+  .ctrl{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: clamp(50px, 7vh, 66px);
+    padding: 0 clamp(16px, 2.4vw, 30px);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255,253,247,.92);
+    color: var(--ink);
+    font-size: clamp(14px, 1.65vmin, 20px);
+    font-weight: 800;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: transform .12s ease, background .2s ease, box-shadow .2s ease, filter .2s ease;
+  }
+  .ctrl:active { transform: scale(.97); }
+  .ctrl.primary{
+    border-color: transparent;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(70,90,74,.22);
+  }
+  .ctrl.primary:hover { filter: brightness(1.05); }
+  .ctrl.ghost { color: var(--ink-soft); }
+
+  .keys{
+    margin: 0;
+    text-align: center;
+    font-size: clamp(10.5px, 1.2vmin, 13px);
+    font-weight: 600;
+    color: var(--ink-faint);
+  }
+  @media (max-height: 600px), (max-width: 520px) { .keys { display: none; } }
+
+  /* 낮은 화면 보정 */
+  @media (max-height: 660px) {
+    :root { --ring: clamp(148px, 40vmin, 250px); }
+    .ins-cue { display: none; }
+    .play-head { display: none; }
+  }
+
+  /* ===================== 마침 화면 ===================== */
+  #doneScreen{
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 3vw, 32px);
+  }
+  #doneScreen.active { display: flex; }
+
+  .done-card{
+    width: 100%;
+    max-width: 660px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(8px, 1.5vh, 16px);
+    padding: clamp(22px, 4.4vmin, 46px) clamp(18px, 4vmin, 44px);
+    border: 1.5px solid var(--line);
+    border-radius: 32px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .done-emoji{ font-size: clamp(44px, 8vmin, 84px); line-height: 1; }
+  .done-card h2{
+    margin: 0;
+    font-size: clamp(21px, 3.1vw, 40px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    color: #2a3830;
+  }
+  .done-card p{
+    margin: 0;
+    max-width: 34ch;
+    font-size: clamp(13.5px, 1.55vw, 20px);
+    line-height: 1.6;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .done-chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: clamp(12px, 1.45vmin, 15px);
+    font-weight: 800;
+  }
+  .done-actions{
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .done-actions .ctrl { min-height: clamp(48px, 6.6vh, 60px); }
+
+  /* ===================== 모션 최소화 ===================== */
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .halo, .listen.run .listen-rings i, .random-btn.spin .dice { animation: none !important; }
+    .screen.active, .instruction.pop > * { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<header class="hud">
+  <a class="hud-btn" id="homeBtn" href="./index.html" aria-label="마음근력 놀이터로 돌아가기">🏠</a>
+  <div class="hud-mid">
+    <span class="hud-t">교실 마음근력 루틴</span>
+    <span class="hud-s" id="hudSub">후암초등학교 · 내면소통</span>
+  </div>
+  <button class="hud-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="소리 끄기">🔊</button>
+</header>
+
+<main class="stage">
+
+  <!-- ================= 1. 루틴 고르기 ================= -->
+  <section class="screen active" id="startScreen" aria-label="루틴 고르기">
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="badge">🌿 후암초등학교 · 내면소통 마음근력</div>
+        <h1>🔔 교실 마음근력 루틴</h1>
+        <p class="lede">수업 전 1~2분, 싱잉볼 소리와 함께 몸과 마음을 가라앉혀요. 아침 네 가지, 상황별 일곱 가지 중 그날 반에 맞는 루틴을 골라 주세요.</p>
+        <div class="hero-actions">
+          <button class="pill-btn preview-btn" id="previewBtn" type="button">🔔 싱잉볼 미리듣기</button>
+          <button class="pill-btn random-btn" id="randomBtn" type="button">
+            <span class="dice" aria-hidden="true">🎲</span> 오늘의 랜덤 루틴
+          </button>
+        </div>
+      </div>
+
+      <div id="sections"></div>
+
+      <p class="foot-tip">💡 소리는 기기 스피커로 나와요. 교실 TV에 연결하면 반 전체가 함께 들을 수 있어요. · 🎲 랜덤은 한 번 누르면 바로 시작돼요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2. 루틴 진행 ================= -->
+  <section class="screen" id="playScreen" aria-label="루틴 진행">
+    <div class="play-head">
+      <div class="routine-chip">
+        <span class="em" id="chipEmoji">🌅</span>
+        <span class="nm" id="chipName">아침 시작 루틴</span>
+      </div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <span class="pause-badge" id="pauseBadge" hidden>⏸ 일시정지</span>
+    </div>
+
+    <div class="play-main">
+      <div class="ring-wrap">
+        <div class="halo" aria-hidden="true"></div>
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="12"></circle>
+          <circle class="fg" id="ringFg" cx="100" cy="100" r="86" fill="none"
+                  stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="540.35" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="rc-step" id="rcStep">1 / 3</div>
+          <div class="rc-time" id="rcTime">20</div>
+          <div class="rc-unit">초 남음</div>
+        </div>
+      </div>
+
+      <div class="instruction" id="instruction" aria-live="polite">
+        <div class="ins-step" id="insStep">1단계</div>
+        <h2 class="ins-title" id="insTitle">바른 자세로 앉아요</h2>
+        <p class="ins-desc" id="insDesc">불러오는 중…</p>
+        <p class="ins-cue" id="insCue"></p>
+      </div>
+    </div>
+
+    <div class="breath" id="breathBox" hidden>
+      <div class="breath-orb" aria-hidden="true"><div class="breath-dot" id="breathDot"></div></div>
+      <div class="breath-txt">
+        <b id="breathName">들이마시기</b>
+        <span id="breathCount">4초</span>
+      </div>
+    </div>
+
+    <div class="listen" id="listenBox" hidden>
+      <div class="listen-rings" aria-hidden="true">
+        <span class="bell">🔔</span>
+        <i></i><i></i><i></i>
+      </div>
+      <b>소리가 사라질 때까지 귀 기울여요</b>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl" id="pauseBtn" type="button">⏸ 일시정지</button>
+      <button class="ctrl primary" id="nextBtn" type="button">다음 단계 →</button>
+      <button class="ctrl ghost" id="stopBtn" type="button">■ 그만하기</button>
+    </div>
+
+    <p class="keys">스페이스 = 일시정지 · → = 다음 단계 · Esc = 그만하기</p>
+  </section>
+
+  <!-- ================= 3. 마침 ================= -->
+  <section class="screen" id="doneScreen" aria-label="루틴 마침">
+    <div class="done-card">
+      <div class="done-emoji" id="doneEmoji">🌱</div>
+      <div class="done-chip" id="doneChip">아침 시작 루틴 · 3단계 완료</div>
+      <h2>마음근력이 한 뼘 자랐어요</h2>
+      <p>오늘도 내 몸과 마음을 다정하게 살폈어요. 이 느낌을 그대로 안고 다음 시간을 시작해 봐요.</p>
+      <div class="done-actions">
+        <button class="ctrl primary" id="againBtn" type="button">🔁 한 번 더</button>
+        <button class="ctrl" id="otherBtn" type="button">🧭 다른 루틴 고르기</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. 루틴 데이터 — 아침 4 · 쉬는 시간 3 · 시험 전 2 · 하교 전 2
+     ========================================================= */
+  var ROUTINES = [
+    /* ---------------- 아침 ---------------- */
+    {
+      id: 'morning-bell',
+      group: 'morning',
+      emoji: '🔔',
+      name: '아침 ① 싱잉볼 소리 집중',
+      tag: '맑은 소리에 귀 기울이며 하루를 여는 가장 조용한 아침',
+      accent: '#a9782b',
+      tint: '#f9eed6',
+      script: '“오늘 아침은 싱잉볼 소리로 시작해요. 발바닥을 바닥에 붙이고, 소리가 완전히 사라질 때까지 조용히 귀 기울여 봅시다.”',
+      steps: [
+        { short: '자세', title: '바른 자세로 앉아요',
+          desc: '발바닥을 바닥에 대고 앉아, 눈을 감거나 한 점을 바라봐요.',
+          cue: '등은 곧게, 어깨는 편하게', w: 0.9 },
+        { short: '듣기', title: '싱잉볼 소리를 끝까지 들어요',
+          desc: '맑은 중음 소리가 완전히 사라질 때까지 귀를 기울여요.',
+          cue: '소리의 끝자락까지 알아차려요', w: 1.3, bell: 'listen' },
+        { short: '숨', title: '깊게 숨 쉬기 세 번',
+          desc: '코로 깊게 들이마시고 입으로 길게 내쉬기를 세 번 해요.',
+          cue: '들이마시고 — 길게 내쉬고', w: 1.8, breath: { in: 4, out: 6, count: 3 } }
+      ]
+    },
+    {
+      id: 'morning-stretch',
+      group: 'morning',
+      emoji: '☀️',
+      name: '아침 ② 햇살 기지개·호흡',
+      tag: '몸을 쭉 펴고 기분 날씨를 확인하는 밝은 아침',
+      accent: '#a9782b',
+      tint: '#f9eed6',
+      script: '“햇살처럼 두 팔을 쭉 뻗어 볼까요? 들이마시며 기지개, 내쉬며 힘을 툭 빼고, 오늘 내 마음 날씨도 살펴봐요.”',
+      steps: [
+        { short: '기지개', title: '두 팔을 쭉 기지개 켜요',
+          desc: '앉은 채로 두 팔을 위로 쭉 뻗으며 코로 숨을 들이마셔요.',
+          cue: '손끝까지 쭉— 크게 들이마셔요', w: 1.1 },
+        { short: '내쉬기', title: '힘 툭 빼며 길게 내쉬어요',
+          desc: '두 팔을 내리며 어깨 힘을 툭 빼고, 입으로 길게 내쉬어요.',
+          cue: '툭— 길게 후—', w: 1.2, breath: { in: 4, out: 6 } },
+        { short: '기분', title: '오늘 기분 날씨를 확인해요',
+          desc: '지금 내 마음은 ☀️ 맑음, ⛅ 구름 조금, 🌧️ 비 중 어느 쪽인가요?',
+          cue: '지금 내 마음 날씨는?', w: 0.9 }
+      ]
+    },
+    {
+      id: 'morning-cloud',
+      group: 'morning',
+      emoji: '☁️',
+      name: '아침 ③ 생각 구름 흘려보내기',
+      tag: '걱정과 졸린 생각을 구름에 띄워 보내는 아침',
+      accent: '#a9782b',
+      tint: '#f9eed6',
+      script: '“머리에 떠오르는 생각을 구름 하나에 담아 하늘로 띄워 봐요. 구름은 흘러가도 파란 하늘은 그대로 있댔어요. 우리 마음도 그렇답니다.”',
+      steps: [
+        { short: '구름', title: '생각을 구름에 띄워요',
+          desc: '떠오르는 걱정이나 졸린 생각을 하얀 구름 하나에 살며시 올려봐요.',
+          cue: '생각 하나 — 구름 하나', w: 1 },
+        { short: '흘려보내기', title: '구름을 천천히 흘려보내요',
+          desc: '구름이 하늘을 지나가듯, 생각도 멀리 흘려보내요.',
+          cue: '천천히 — 멀리멀리', w: 1.2 },
+        { short: '하늘', title: '“나는 파란 하늘이야”',
+          desc: '구름 뒤에 늘 파란 하늘이 있듯, 나는 생각보다 넓은 사람이에요.',
+          cue: '나는 구름이 아니라 파란 하늘이야', w: 0.9 }
+      ]
+    },
+    {
+      id: 'morning-pledge',
+      group: 'morning',
+      emoji: '💛',
+      name: '아침 ④ 오늘의 다짐·짝꿍 미소',
+      tag: '마음속 다짐과 짝꿍 미소로 사이좋게 시작하는 아침',
+      accent: '#a9782b',
+      tint: '#f9eed6',
+      script: '“가슴에 손을 올리고 오늘의 다짐을 마음속으로 말해 봐요. 옆 짝꿍과 눈을 맞추고 미소 한 번, 그다음 차분히 준비합시다.”',
+      steps: [
+        { short: '다짐', title: '가슴에 손 올리고 다짐해요',
+          desc: '두 손을 가슴에 올리고 “오늘도 좋은 하루!”라고 마음속으로 말해요.',
+          cue: '마음속으로 또박또박', w: 1 },
+        { short: '미소', title: '짝꿍과 눈 마주치며 미소',
+          desc: '옆 친구와 눈을 마주치고, 말없이 미소로 인사해요.',
+          cue: '눈 맞추고 — 방긋', w: 1.1 },
+        { short: '준비', title: '차분히 수업 준비',
+          desc: '책과 준비물을 가지런히 놓으며 차분하게 수업을 준비해요.',
+          cue: '하나, 둘 — 준비 완료', w: 0.9 }
+      ]
+    },
+
+    /* ---------------- 쉬는 시간 ---------------- */
+    {
+      id: 'break-shoulder',
+      group: 'break',
+      emoji: '🌬️',
+      name: '쉬는 시간 ① 어깨 툭 & 배 호흡',
+      tag: '어깨를 툭 떨어뜨리고 배 호흡으로 수업 전환',
+      accent: '#4f7a63',
+      tint: '#e6f0e6',
+      script: '“쉬는 시간 목소리는 여기까지! 어깨 한 번 으쓱 올렸다 툭 떨어뜨리고, 배 위에 손을 올려 숨을 세어 볼까요?”',
+      steps: [
+        { short: '어깨', title: '어깨를 으쓱, 툭 떨어뜨려요',
+          desc: '두 어깨를 귀까지 3초간 올렸다가 툭 떨어뜨리기를 두 번 해요.',
+          cue: '으~쓱 (3초) — 툭', w: 0.8 },
+        { short: '배', title: '배 위에 손을 올려요',
+          desc: '두 손을 배 위에 올리고, 배가 오르내리는 숨을 느껴요.',
+          cue: '배가 부풀었다가 가라앉아요', w: 1.5, breath: { in: 4, out: 6 } },
+        { short: '정돈', title: '교실을 가지런히 정돈해요',
+          desc: '내 자리 주변을 가지런히 정돈하며 수업 준비를 해요.',
+          cue: '책상 위도 마음도 가지런히', w: 0.7 }
+      ]
+    },
+    {
+      id: 'break-turtle',
+      group: 'break',
+      emoji: '🐢',
+      name: '쉬는 시간 ② 거북이 걸음',
+      tag: '거북이 속도로 움직이며 흥분을 가라앉혀요',
+      accent: '#4f7a63',
+      tint: '#e6f0e6',
+      script: '“지금부터 우리는 거북이예요. 아주 천천히, 1초에 1cm씩 움직여 볼까요? 몸이 느려지면 마음도 같이 느려진답니다.”',
+      steps: [
+        { short: '팔', title: '거북이처럼 팔을 들어요',
+          desc: '거북이 속도로 아주 천천히 두 팔을 들어 올리며 팔의 느낌을 살펴요.',
+          cue: '1초에 1cm씩, 아주 천천히', w: 1 },
+        { short: '어깨', title: '어깨와 목을 느리게 움직여요',
+          desc: '어깨를 천천히 돌리고 목을 좌우로 살짝 기울이며 감각을 느껴요.',
+          cue: '뻣뻣한 곳을 천천히 —', w: 1.2 },
+        { short: '발바닥', title: '발바닥 감각으로 돌아와요',
+          desc: '두 발바닥이 바닥에 닿은 느낌을 느끼며 차분하게 앉아요.',
+          cue: '발바닥 — 바닥 — 차분', w: 0.9 }
+      ]
+    },
+    {
+      id: 'break-signal',
+      group: 'break',
+      emoji: '🌡️',
+      name: '쉬는 시간 ③ 내 마음 신호등',
+      tag: '몸이 보내는 신호를 읽고 스스로 진정해요',
+      accent: '#4f7a63',
+      tint: '#e6f0e6',
+      script: '“우리 몸은 마음의 신호등이에요. 두근거리거나 뜨거워지면 ‘지금 내가 흥분했구나’ 하고 알아차리고, 천천히 초록불로 바꿔 봐요.”',
+      steps: [
+        { short: '신호', title: '몸의 신호를 찾아봐요',
+          desc: '가슴 두근거림, 뜨거운 얼굴, 굳은 어깨 같은 몸의 신호를 찾아봐요.',
+          cue: '어디가 뜨겁고 두근거리나요?', w: 0.7 },
+        { short: '식히기', title: '30초 동안 천천히 식혀요',
+          desc: '코로 천천히 숨을 쉬며 30초 동안 몸의 열기를 가라앉혀요.',
+          cue: '천천히 — 천천히', w: 1.6, breath: { in: 4, out: 6, count: 3 } },
+        { short: '초록불', title: '차분한 자세로 돌아와요',
+          desc: '어깨를 펴고 두 손을 무릎 위에 올려 차분한 자세를 만들어요.',
+          cue: '신호등이 초록불이 되었어요', w: 0.7 }
+      ]
+    },
+
+    /* ---------------- 시험·발표 전 ---------------- */
+    {
+      id: 'exam-hands',
+      group: 'exam',
+      emoji: '🔥',
+      name: '시험 전 ① 따뜻한 손 & 자기자비',
+      tag: '손을 따뜻하게 하고 나에게 다정한 한마디',
+      accent: '#9d5640',
+      tint: '#f8e4da',
+      script: '“긴장되는 건 자연스러운 일이에요. 손을 따뜻하게 하고, 4초 들이마시고 6초 내쉬면서 ‘떨려도 괜찮아’ 하고 스스로에게 말해 봅시다.”',
+      steps: [
+        { short: '손', title: '손바닥을 비벼 따뜻하게',
+          desc: '두 손바닥을 쓱쓱 비벼 따뜻해지면 가슴이나 볼에 살며시 대요.',
+          cue: '따뜻한 손이 마음을 안아 줘요', w: 0.9 },
+        { short: '호흡', title: '4초 들이마시고 6초 내쉬기',
+          desc: '풍선을 부풀리듯 4초 들이마시고, 6초 동안 천천히 내쉬기를 세 번 해요.',
+          cue: '들이마시기 4초 — 내쉬기 6초', w: 1.5, breath: { in: 4, out: 6 } },
+        { short: '한마디', title: '나에게 다정한 한마디',
+          desc: '속으로 “떨려도 괜찮아, 아는 만큼 차분히!”라고 말해 줘요.',
+          cue: '떨림도 괜찮아요', w: 0.6 }
+      ]
+    },
+    {
+      id: 'exam-cloud',
+      group: 'exam',
+      emoji: '☁️',
+      name: '시험 전 ② 긴장 구름 날려보내기',
+      tag: '걱정 구름을 하늘로 보내고 깊게 숨 쉬어요',
+      accent: '#9d5640',
+      tint: '#f8e4da',
+      script: '“긴장될수록 생각은 커져요. 그 생각을 구름에 담아 멀리 보내고, 깊은 숨 세 번으로 몸을 편안하게 만들어 봅시다.”',
+      steps: [
+        { short: '담기', title: '걱정을 구름에 담아요',
+          desc: '“실수하면 어쩌지” 하는 걱정을 구름 하나에 담아 봐요.',
+          cue: '걱정 하나 — 구름 하나', w: 0.9 },
+        { short: '날리기', title: '구름을 하늘로 날려요',
+          desc: '구름이 바람에 멀리 날아가듯, 걱정도 천천히 흘려보내요.',
+          cue: '바람에 — 멀리멀리', w: 1.0 },
+        { short: '숨', title: '깊게 세 번 숨 쉬어요',
+          desc: '코로 깊게 들이마시고 입으로 길게 내쉬기를 세 번 해요.',
+          cue: '들이마시고 — 길게', w: 1.4, breath: { in: 4, out: 6, count: 3 } }
+      ]
+    },
+
+    /* ---------------- 하교 전 ---------------- */
+    {
+      id: 'home-pat',
+      group: 'home',
+      emoji: '🧸',
+      name: '하교 전 ① 내 몸 토닥토닥',
+      tag: '수고한 내 몸과 하루를 다정하게 마무리해요',
+      accent: '#66649a',
+      tint: '#ecebf6',
+      script: '“오늘 하루도 정말 잘 했어요. 어깨를 토닥이고, 잘한 일 하나를 떠올리며 미소로 마무리해 볼까요?”',
+      steps: [
+        { short: '토닥', title: '어깨와 팔을 토닥토닥',
+          desc: '오늘 하루 열심히 움직인 내 어깨와 팔을 가볍게 토닥여 줘요.',
+          cue: '수고했어, 내 어깨야', w: 0.8 },
+        { short: '잘한 일', title: '오늘 잘한 점 한 가지',
+          desc: '오늘 내가 잘한 일이나 기분 좋았던 일을 한 가지 떠올려요.',
+          cue: '떠오른 그 장면을 마음에 담아요', w: 1.2, bell: 'soft' },
+        { short: '인사', title: '웃으며 인사해요',
+          desc: '싱잉볼 소리와 함께 미소 지으며 “오늘도 수고했어!”라고 인사해요.',
+          cue: '오늘도 수고했어!', w: 1, bell: 'listen' }
+      ]
+    },
+    {
+      id: 'home-mailbox',
+      group: 'home',
+      emoji: '🎁',
+      name: '하교 전 ② 고마움 우체통',
+      tag: '고마운 마음을 편지처럼 전하는 하루 마무리',
+      accent: '#66649a',
+      tint: '#ecebf6',
+      script: '“오늘 마음을 따뜻하게 해 준 사람이 있나요? 그 사람에게 마음속 우체통으로 고마움 한 스푼을 보내 봐요.”',
+      steps: [
+        { short: '사람', title: '고마운 사람을 떠올려요',
+          desc: '오늘 고마웠던 친구, 가족, 선생님을 한 사람 떠올려요.',
+          cue: '누가 떠오르나요?', w: 1 },
+        { short: '한마디', title: '마음속 고마움 한마디',
+          desc: '그 사람에게 “고마워요”라고 마음속으로 한마디 전해요.',
+          cue: '마음속 우체통에 쏙', w: 1.1 },
+        { short: '마무리', title: '싱잉볼과 함께 마무리',
+          desc: '싱잉볼 소리가 사라질 때까지 들으며 오늘 하루를 마무리해요.',
+          cue: '소리와 함께 — 오늘도 수고했어', w: 1, bell: 'listen' }
+      ]
+    }
+  ];
+
+  /* 섹션 구성 */
+  var SECTIONS = [
+    { id: 'morning', emoji: '🌅', title: '아침 시작 루틴', sub: '하루를 여는 네 가지 방법 — 오늘 반에 맞는 걸 골라요.' },
+    { id: 'break',   emoji: '🔔', title: '쉬는 시간 진정 루틴', sub: '시끌벅적한 교실을 가라앉히고 수업으로 전환해요.' },
+    { id: 'exam',    emoji: '💪', title: '시험·발표 전 루틴', sub: '긴장을 풀고 나에게 다정한 한마디를 건네요.' },
+    { id: 'home',    emoji: '🌙', title: '하교 전 감사 루틴', sub: '하루를 마무리하며 고마운 마음을 담아요.' }
+  ];
+
+  /* =========================================================
+     2. 저장 (소리 설정 · 루틴별 길이)
+     ========================================================= */
+  var PREF_KEY = 'hmg.classroom.v1';
+  var prefs = {};
+  try {
+    var raw = localStorage.getItem(PREF_KEY);
+    prefs = raw ? (JSON.parse(raw) || {}) : {};
+  } catch (e) { prefs = {}; }
+
+  var soundOn = prefs.sound !== false;
+  var DUR = (prefs.dur && prefs.dur.length === ROUTINES.length) ? prefs.dur.slice() : [];
+  if (!DUR.length) { for (var di = 0; di < ROUTINES.length; di++) DUR.push(1); }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify({ sound: soundOn, dur: DUR }));
+    } catch (e) { /* 저장이 안 되어도 동작에는 지장 없어요 */ }
+  }
+
+  /* =========================================================
+     3. 싱잉볼 소리 (Web Audio)
+     ========================================================= */
+  var audio = { ctx: null, master: null, ready: false };
+
+  function ensureAudio() {
+    if (audio.ctx) {
+      if (audio.ctx.state === 'suspended' && audio.ctx.resume) {
+        try { audio.ctx.resume(); } catch (e) {}
+      }
+      return audio.ctx;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      var ctx = new AC();
+      var master = ctx.createGain();
+      master.gain.value = 0.9;
+
+      var comp = ctx.createDynamicsCompressor();
+      if (comp.threshold) {
+        comp.threshold.value = -16;
+        comp.knee.value = 20;
+        comp.ratio.value = 3;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.25;
+      }
+
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 5600;
+      lp.Q.value = 0.5;
+
+      master.connect(comp);
+      comp.connect(lp);
+      lp.connect(ctx.destination);
+
+      audio.ctx = ctx;
+      audio.master = master;
+      audio.ready = true;
+    } catch (e) {
+      audio.ctx = null;
+      audio.ready = false;
+    }
+    return audio.ctx;
+  }
+
+  /* 하나의 함수로 실시간 · 오프라인 렌더링 모두 사용 (검증 가능) */
+  function strike(ctx, dest, opt) {
+    opt = opt || {};
+    var t0 = (opt.when || ctx.currentTime) + 0.015;
+    var f = opt.freq || 432;                 /* 따뜻한 중음 대역 */
+    var amp = (opt.gain == null) ? 1 : opt.gain;
+    var decay = opt.decay || 4.2;            /* 3.5~4.5초 자연 감쇠 */
+
+    /* 배음: 기본음 + 살짝 어긋난 쌍(맥놀이) + 2.756배 + 5.4배 */
+    var partials = [
+      { r: 1.0000, g: 0.50, d: 1.00 },
+      { r: 1.0032, g: 0.24, d: 0.97 },
+      { r: 2.7560, g: 0.085, d: 0.55 },
+      { r: 5.4000, g: 0.030, d: 0.30 }
+    ];
+
+    for (var i = 0; i < partials.length; i++) {
+      var p = partials[i];
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f * p.r, t0);
+
+      var peak = Math.max(0.0002, p.g * amp);
+      var d = decay * p.d;
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.014);   /* 부드러운 어택, 클릭 없음 */
+      g.gain.exponentialRampToValueAtTime(peak * 0.62, t0 + 0.16);
+      g.gain.exponentialRampToValueAtTime(0.00008, t0 + d);    /* 자연스러운 지수 감쇠 */
+
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t0);
+      osc.stop(t0 + d + 0.08);
+    }
+
+    /* 아주 여린 말렛 숨결 */
+    try {
+      var len = Math.max(1, Math.floor(ctx.sampleRate * 0.05));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var k = 0; k < len; k++) {
+        data[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 760;
+      bp.Q.value = 0.7;
+      var ng = ctx.createGain();
+      ng.gain.value = 0.045 * amp;
+      src.connect(bp);
+      bp.connect(ng);
+      ng.connect(dest);
+      src.start(t0);
+    } catch (e) { /* 말렛 소리는 덤이에요 */ }
+  }
+
+  var bellStrikes = 0;
+  function bell(amp, decay) {
+    if (!soundOn) return;
+    var ctx = ensureAudio();
+    if (!ctx || !audio.ready) return;
+    strike(ctx, audio.master, { gain: (amp == null ? 1 : amp), decay: decay || 4.2 });
+    bellStrikes++;
+  }
+
+  /* =========================================================
+     4. 화면 요소
+     ========================================================= */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var els = {
+    startScreen: $('startScreen'),
+    playScreen: $('playScreen'),
+    doneScreen: $('doneScreen'),
+    hudSub: $('hudSub'),
+    soundBtn: $('soundBtn'),
+    previewBtn: $('previewBtn'),
+    randomBtn: $('randomBtn'),
+    sections: $('sections'),
+    chipEmoji: $('chipEmoji'),
+    chipName: $('chipName'),
+    pips: $('pips'),
+    pauseBadge: $('pauseBadge'),
+    ringFg: $('ringFg'),
+    rcStep: $('rcStep'),
+    rcTime: $('rcTime'),
+    instruction: $('instruction'),
+    insStep: $('insStep'),
+    insTitle: $('insTitle'),
+    insDesc: $('insDesc'),
+    insCue: $('insCue'),
+    breathBox: $('breathBox'),
+    breathDot: $('breathDot'),
+    breathName: $('breathName'),
+    breathCount: $('breathCount'),
+    listenBox: $('listenBox'),
+    pauseBtn: $('pauseBtn'),
+    nextBtn: $('nextBtn'),
+    stopBtn: $('stopBtn'),
+    doneEmoji: $('doneEmoji'),
+    doneChip: $('doneChip'),
+    againBtn: $('againBtn'),
+    otherBtn: $('otherBtn')
+  };
+
+  /* =========================================================
+     5. 상태
+     ========================================================= */
+  var S = {
+    screen: 'start',
+    ri: -1,
+    mins: 1,
+    dur: [],
+    step: 0,
+    stepLeft: 0,
+    stepElapsed: 0,
+    paused: false,
+    lastTs: 0,
+    lastSec: -1,
+    lastBreathName: '',
+    lastBreathSec: -1,
+    breathCfg: null,
+    listenTimer: 0,
+    raf: 0,
+    pendingRandom: 0,
+    wakeLock: null
+  };
+
+  var RING_C = 2 * Math.PI * 86; /* 540.35 */
+
+  /* =========================================================
+     6. 카드 만들기
+     ========================================================= */
+  function cardHTML(r, i) {
+    var stepsHTML = '';
+    for (var s = 0; s < r.steps.length; s++) {
+      stepsHTML += '<li><span class="n">' + (s + 1) + '</span><span>' +
+        r.steps[s].title + '</span></li>';
+    }
+    var durHTML = '';
+    for (var m = 1; m <= 2; m++) {
+      durHTML += '<button type="button" data-min="' + m + '" aria-pressed="' +
+        (DUR[i] === m ? 'true' : 'false') + '">' + m + '분</button>';
+    }
+    return '' +
+      '<article class="card" data-i="' + i + '" style="--accent:' + r.accent + ';--tint:' + r.tint + '">' +
+        '<div class="card-top">' +
+          '<div class="icon" aria-hidden="true">' + r.emoji + '</div>' +
+          '<div class="titles">' +
+            '<h3>' + r.name + '</h3>' +
+            '<p class="tag">' + r.tag + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<ol class="mini">' + stepsHTML + '</ol>' +
+        '<details class="script">' +
+          '<summary>👩‍🏫 선생님 한 줄 대본</summary>' +
+          '<p>' + r.script + '</p>' +
+        '</details>' +
+        '<div class="card-foot">' +
+          '<div class="dur" role="group" aria-label="' + r.name + ' 길이 고르기">' + durHTML + '</div>' +
+          '<button type="button" class="start-btn">시작하기 →</button>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function buildSections() {
+    var html = '';
+    for (var s = 0; s < SECTIONS.length; s++) {
+      var sec = SECTIONS[s];
+      var cards = '';
+      var n = 0;
+      for (var i = 0; i < ROUTINES.length; i++) {
+        if (ROUTINES[i].group === sec.id) { cards += cardHTML(ROUTINES[i], i); n++; }
+      }
+      html += '' +
+        '<section class="section" aria-labelledby="head-' + sec.id + '">' +
+          '<div class="section-head">' +
+            '<h2 id="head-' + sec.id + '">' + sec.emoji + ' ' + sec.title +
+              ' <span class="count">' + n + '</span></h2>' +
+            '<p>' + sec.sub + '</p>' +
+          '</div>' +
+          '<div class="cards">' + cards + '</div>' +
+        '</section>';
+    }
+    els.sections.innerHTML = html;
+  }
+
+  /* =========================================================
+     7. 화면 전환
+     ========================================================= */
+  function showScreen(id) {
+    var list = [els.startScreen, els.playScreen, els.doneScreen];
+    for (var i = 0; i < list.length; i++) {
+      list[i].classList.toggle('active', list[i].id === id);
+    }
+    var active = $(id);
+    if (active && active.scrollTop) active.scrollTop = 0;
+  }
+
+  function resetAccent() {
+    document.documentElement.style.setProperty('--accent', '#5f8a72');
+    document.documentElement.style.setProperty('--tint', '#e6f0e6');
+  }
+
+  /* =========================================================
+     8. 길이 계산
+     ========================================================= */
+  function stepDurations(ri, totalSec) {
+    var steps = ROUTINES[ri].steps;
+    var weight = 0, i;
+    for (i = 0; i < steps.length; i++) weight += steps[i].w;
+    var out = [], sum = 0;
+    for (i = 0; i < steps.length; i++) {
+      var sec = Math.max(6, Math.round(totalSec * steps[i].w / weight));
+      out.push(sec);
+      sum += sec;
+    }
+    out[out.length - 1] += totalSec - sum;   /* 반올림 오차 보정 */
+    if (out[out.length - 1] < 5) out[out.length - 1] = 5;
+    return out;
+  }
+
+  /* =========================================================
+     9. 루틴 시작 / 단계 진행 / 마침
+     ========================================================= */
+  function startRoutine(ri, mins) {
+    if (!ROUTINES[ri]) return;
+    mins = (mins === 2) ? 2 : 1;
+    ensureAudio();
+
+    S.ri = ri;
+    S.mins = mins;
+    S.screen = 'play';
+    S.paused = false;
+    S.lastTs = 0;
+    S.lastSec = -1;
+    S.lastBreathName = '';
+    S.lastBreathSec = -1;
+
+    var secs = stepDurations(ri, mins * 60);
+    S.dur = [];
+    for (var i = 0; i < secs.length; i++) S.dur.push(secs[i] * 1000);
+
+    var r = ROUTINES[ri];
+    document.documentElement.style.setProperty('--accent', r.accent);
+    document.documentElement.style.setProperty('--tint', r.tint);
+
+    els.chipEmoji.textContent = r.emoji;
+    els.chipName.textContent = r.name;
+    els.hudSub.textContent = r.emoji + ' ' + r.name;
+
+    showScreen('playScreen');
+    goStep(0, 'full');
+    updatePauseUI();
+    requestWake();
+    scheduleLoop();
+  }
+
+  function goStep(idx, bellMode) {
+    var r = ROUTINES[S.ri];
+    var st = r.steps[idx];
+
+    S.step = idx;
+    S.stepLeft = S.dur[idx];
+    S.stepElapsed = 0;
+    S.lastSec = -1;
+    S.lastBreathName = '';
+    S.lastBreathSec = -1;
+
+    els.rcStep.textContent = (idx + 1) + ' / ' + r.steps.length;
+    els.insStep.textContent = (idx + 1) + '단계';
+    els.insTitle.textContent = st.title;
+    els.insDesc.textContent = st.desc;
+    els.insCue.textContent = st.cue || '';
+    els.insCue.hidden = !st.cue;
+
+    renderPips();
+
+    if (st.breath) {
+      /* '3번' 같은 횟수가 있으면 단계 길이에 맞춰 호흡 속도를 살짝 조절해요 */
+      var bc = st.breath, inS = bc.in, outS = bc.out;
+      if (bc.count) {
+        var need = (S.dur[idx] / 1000) / bc.count;
+        var have = inS + outS;
+        if (need > 1.5 && need < have) {
+          var k = need / have;
+          inS = inS * k;
+          outS = outS * k;
+        }
+      }
+      S.breathCfg = { in: inS, out: outS };
+      els.breathBox.hidden = false;
+      els.breathDot.style.transform = 'scale(.66)';
+      els.breathName.textContent = '들이마시기';
+      els.breathCount.textContent = Math.ceil(inS) + '초';
+    } else {
+      S.breathCfg = null;
+      els.breathBox.hidden = true;
+    }
+
+    if (st.bell === 'listen') {
+      showListen();
+      els.playScreen.classList.add('listening');
+    } else {
+      hideListen();
+      els.playScreen.classList.remove('listening');
+    }
+
+    /* 종소리: 시작은 또렷하게, 단계 전환은 부드럽게 */
+    if (bellMode === 'full') {
+      bell(1, 4.4);
+    } else if (bellMode === 'listen') {
+      bell(0.95, 4.5);
+    } else {
+      bell(0.55, 3.8);
+    }
+    if (st.bell === 'listen' && bellMode !== 'listen') bell(0.85, 4.5);
+
+    els.instruction.classList.remove('pop');
+    void els.instruction.offsetWidth;
+    els.instruction.classList.add('pop');
+
+    render(); /* 즉시 표시 */
+  }
+
+  function renderPips() {
+    var steps = ROUTINES[S.ri].steps;
+    var html = '';
+    for (var i = 0; i < steps.length; i++) {
+      var cls = i < S.step ? 'pip done' : (i === S.step ? 'pip on' : 'pip');
+      html += '<span class="' + cls + '">' +
+                '<span class="d">' + (i < S.step ? '✓' : (i + 1)) + '</span>' +
+                '<span class="lbl">' + (steps[i].short || '') + '</span>' +
+              '</span>';
+    }
+    els.pips.innerHTML = html;
+  }
+
+  function nextStep() {
+    if (S.screen !== 'play') return;
+    if (S.step < S.dur.length - 1) {
+      goStep(S.step + 1, 'soft');
+    } else {
+      finishRoutine();
+    }
+  }
+
+  function finishRoutine() {
+    S.screen = 'done';
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    hideListen();
+    els.breathBox.hidden = true;
+    els.playScreen.classList.remove('listening');
+
+    var r = ROUTINES[S.ri];
+    els.doneEmoji.textContent = r.emoji;
+    els.doneChip.textContent = r.name + ' · 3단계 완료';
+    els.hudSub.textContent = r.emoji + ' ' + r.name + ' · 완료';
+
+    showScreen('doneScreen');
+    bell(0.95, 4.4);
+    setTimeout(function () { bell(0.45, 3.9); }, 1000);
+
+    releaseWake();
+  }
+
+  function stopRoutine() {
+    if (S.screen === 'done') { backToStart(); return; }
+    if (S.screen !== 'play') return;
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    S.screen = 'start';
+    hideListen();
+    els.breathBox.hidden = true;
+    els.playScreen.classList.remove('listening');
+    releaseWake();
+    resetAccent();
+    els.hudSub.textContent = '후암초등학교 · 내면소통';
+    showScreen('startScreen');
+  }
+
+  function backToStart() {
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    S.screen = 'start';
+    hideListen();
+    els.breathBox.hidden = true;
+    els.playScreen.classList.remove('listening');
+    resetAccent();
+    els.hudSub.textContent = '후암초등학교 · 내면소통';
+    showScreen('startScreen');
+  }
+
+  /* =========================================================
+     10. 타이머
+     ========================================================= */
+  function tick(ts) {
+    S.raf = 0;
+    if (S.screen !== 'play') return;
+
+    if (!S.lastTs) S.lastTs = ts;
+    var dt = ts - S.lastTs;
+    S.lastTs = ts;
+    if (dt < 0) dt = 0;
+    if (dt > 300) dt = 300;
+
+    if (!S.paused) {
+      S.stepLeft -= dt;
+      S.stepElapsed += dt;
+      if (S.stepLeft <= 0) {
+        S.stepLeft = 0;
+        render();
+        nextStep();
+        scheduleLoop();
+        return;
+      }
+    }
+    render();
+    scheduleLoop();
+  }
+
+  function scheduleLoop() {
+    if (!S.raf && S.screen === 'play') S.raf = requestAnimationFrame(tick);
+  }
+
+  function render() {
+    if (S.screen !== 'play') return;
+    var dur = S.dur[S.step] || 1;
+    var frac = Math.max(0, Math.min(1, S.stepLeft / dur));
+
+    els.ringFg.setAttribute('stroke-dashoffset', (RING_C * (1 - frac)).toFixed(1));
+
+    var sec = Math.max(0, Math.ceil(S.stepLeft / 1000));
+    if (sec !== S.lastSec) {
+      els.rcTime.textContent = sec;
+      S.lastSec = sec;
+    }
+
+    renderBreath();
+  }
+
+  /* =========================================================
+     11. 호흡 안내
+     ========================================================= */
+  function easeInOut(x) {
+    x = Math.max(0, Math.min(1, x));
+    return 0.5 - 0.5 * Math.cos(Math.PI * x);
+  }
+
+  function breathPhase(tMs, b) {
+    var inD = b.in * 1000;
+    var outD = b.out * 1000;
+    var cycle = inD + outD;
+    var t = tMs % cycle;
+    if (t < inD) {
+      return { name: '들이마시기', left: (inD - t) / 1000, scale: 0.66 + 0.34 * easeInOut(t / inD) };
+    }
+    return { name: '내쉬기', left: (outD - (t - inD)) / 1000, scale: 1.0 - 0.34 * easeInOut((t - inD) / outD) };
+  }
+
+  function renderBreath() {
+    var st = ROUTINES[S.ri].steps[S.step];
+    if (!st.breath || !S.breathCfg) return;
+    var ph = breathPhase(S.stepElapsed, S.breathCfg);
+
+    els.breathDot.style.transform = 'scale(' + ph.scale.toFixed(3) + ')';
+
+    if (ph.name !== S.lastBreathName) {
+      els.breathName.textContent = ph.name;
+      S.lastBreathName = ph.name;
+    }
+    var left = Math.max(1, Math.ceil(ph.left));
+    if (left !== S.lastBreathSec) {
+      els.breathCount.textContent = left + '초';
+      S.lastBreathSec = left;
+    }
+  }
+
+  /* =========================================================
+     12. 소리 듣기 안내
+     ========================================================= */
+  function showListen() {
+    els.listenBox.hidden = false;
+    els.listenBox.classList.remove('run');
+    void els.listenBox.offsetWidth;
+    els.listenBox.classList.add('run');
+    if (S.listenTimer) clearTimeout(S.listenTimer);
+    S.listenTimer = setTimeout(function () {
+      els.listenBox.classList.remove('run');
+    }, 5200);
+  }
+
+  function hideListen() {
+    if (S.listenTimer) { clearTimeout(S.listenTimer); S.listenTimer = 0; }
+    els.listenBox.classList.remove('run');
+    els.listenBox.hidden = true;
+  }
+
+  /* =========================================================
+     13. 일시정지 / 컨트롤 UI
+     ========================================================= */
+  function togglePause() {
+    if (S.screen !== 'play') return;
+    S.paused = !S.paused;
+    S.lastTs = 0; /* 재개할 때 큰 dt가 들어가지 않도록 */
+    updatePauseUI();
+    if (!S.paused) scheduleLoop();
+  }
+
+  function updatePauseUI() {
+    els.pauseBtn.textContent = S.paused ? '▶ 계속하기' : '⏸ 일시정지';
+    els.pauseBtn.setAttribute('aria-label', S.paused ? '루틴 계속하기' : '루틴 일시정지');
+    els.pauseBadge.hidden = !S.paused;
+    els.playScreen.classList.toggle('paused', S.paused);
+  }
+
+  /* =========================================================
+     14. 화면 잠금 (태블릿)
+     ========================================================= */
+  function requestWake() {
+    try {
+      if ('wakeLock' in navigator && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (lock) {
+          S.wakeLock = lock;
+        }).catch(function () { S.wakeLock = null; });
+      }
+    } catch (e) { S.wakeLock = null; }
+  }
+
+  function releaseWake() {
+    try {
+      if (S.wakeLock && S.wakeLock.release) S.wakeLock.release();
+    } catch (e) {}
+    S.wakeLock = null;
+  }
+
+  /* =========================================================
+     15. 이벤트
+     ========================================================= */
+  /* 카드: 길이 선택 · 시작 */
+  els.sections.addEventListener('click', function (e) {
+    var t = e.target;
+    var card = t.closest ? t.closest('.card') : null;
+    if (!card) return;
+    var i = parseInt(card.getAttribute('data-i'), 10);
+
+    var durBtn = t.closest ? t.closest('.dur button') : null;
+    if (durBtn) {
+      var mins = parseInt(durBtn.getAttribute('data-min'), 10);
+      DUR[i] = mins;
+      var sib = card.querySelectorAll('.dur button');
+      for (var k = 0; k < sib.length; k++) {
+        sib[k].setAttribute('aria-pressed', sib[k] === durBtn ? 'true' : 'false');
+      }
+      savePrefs();
+      return;
+    }
+
+    if (t.closest && t.closest('.start-btn')) {
+      startRoutine(i, DUR[i] || 1);
+    }
+  });
+
+  /* 싱잉볼 미리듣기 */
+  els.previewBtn.addEventListener('click', function () {
+    ensureAudio();
+    bell(0.9, 4.2);
+    els.previewBtn.classList.remove('ringing');
+    void els.previewBtn.offsetWidth;
+    els.previewBtn.classList.add('ringing');
+    setTimeout(function () { els.previewBtn.classList.remove('ringing'); }, 1000);
+  });
+
+  /* 랜덤 루틴 */
+  els.randomBtn.addEventListener('click', function () {
+    if (S.pendingRandom) return;
+    ensureAudio();
+    S.pendingRandom = 1;
+    els.randomBtn.classList.add('spin');
+
+    var pick = Math.floor(Math.random() * ROUTINES.length);
+    setTimeout(function () {
+      els.randomBtn.classList.remove('spin');
+      S.pendingRandom = 0;
+      startRoutine(pick, DUR[pick] || 1);
+    }, 560);
+  });
+
+  /* 소리 토글 */
+  function setSound(on) {
+    soundOn = !!on;
+    els.soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    els.soundBtn.classList.toggle('off', !soundOn);
+    els.soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    els.soundBtn.setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
+    savePrefs();
+  }
+  els.soundBtn.addEventListener('click', function () {
+    setSound(!soundOn);
+    if (soundOn) { ensureAudio(); bell(0.7, 3.6); }
+  });
+
+  /* 진행 화면 컨트롤 */
+  els.pauseBtn.addEventListener('click', togglePause);
+  els.nextBtn.addEventListener('click', nextStep);
+  els.stopBtn.addEventListener('click', stopRoutine);
+
+  /* 마침 화면 */
+  els.againBtn.addEventListener('click', function () {
+    startRoutine(S.ri, S.mins);
+  });
+  els.otherBtn.addEventListener('click', backToStart);
+
+  /* 키보드 */
+  document.addEventListener('keydown', function (e) {
+    if (S.screen !== 'play') return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    var onControl = (tag === 'button' || tag === 'a' || tag === 'summary');
+
+    if (e.key === ' ' || e.key === 'Spacebar') {
+      if (onControl) return;          /* 버튼 자체 동작에 맡겨요 */
+      e.preventDefault();
+      togglePause();
+    } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      nextStep();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      stopRoutine();
+    } else if (e.key === 'p' || e.key === 'P') {
+      togglePause();
+    }
+  });
+
+  /* 탭이 가려지면 타이머가 멈추므로, 돌아왔을 때 큰 시간 점프 방지 */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.screen === 'play') {
+      S.lastTs = 0;
+      scheduleLoop();
+    }
+  });
+
+  /* =========================================================
+     16. 초기화
+     ========================================================= */
+  buildSections();
+  setSound(soundOn);
+  resetAccent();
+
+  /* 테스트 · 점검용 (동작에는 영향 없음) */
+  window.__hmg = {
+    version: '1.1',
+    routines: ROUTINES,
+    sections: SECTIONS,
+    state: S,
+    start: startRoutine,
+    next: nextStep,
+    stop: stopRoutine,
+    pause: togglePause,
+    strike: strike,
+    bellCount: function () { return bellStrikes; },
+    audioReady: function () { return !!audio.ready; }
+  };
+})();
+</script>
+</body>
+</html>

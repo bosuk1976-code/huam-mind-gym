@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9f7ff">
+<meta name="description" content="풍선처럼 천천히 숨을 쉬며 마음을 가라앉히는 1~2분 호흡 놀이">
+<title>풍선 숨쉬기 · 마음근력 놀이터</title>
+<style>
+  /* ---------- 기본 ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root{
+    --ink:        #2f4150;
+    --ink-soft:   #5f7d8d;
+    --ink-faint:  #8aa3b1;
+    --mint:       #5ec9ae;
+    --mint-deep:  #2b8b74;
+    --sky:        #8ecae6;
+    --sky-deep:   #4b9fc9;
+    --peach:      #ffd9cc;
+    --card:       rgba(255,255,255,.78);
+    --card-line:  rgba(146,181,201,.30);
+    --shadow:     0 10px 26px rgba(116,158,184,.16);
+    --b:          200px;
+  }
+
+  html, body { margin:0; padding:0; height:100%; }
+
+  body{
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Pretendard Variable", Pretendard,
+                 system-ui, -apple-system, "Malgun Gothic", "Noto Sans KR",
+                 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    background:
+      radial-gradient(120% 70% at 8% 0%,  rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 55%),
+      radial-gradient(90% 60% at 100% 12%, rgba(255,234,214,.85) 0%, rgba(255,234,214,0) 62%),
+      linear-gradient(168deg, #e6f5ff 0%, #eafaf4 44%, #fff8ef 100%);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  button, a { font-family: inherit; }
+
+  /* ---------- 배경 장식 ---------- */
+  .sky{ position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .puff{
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, rgba(255,255,255,.95), rgba(255,255,255,.22) 62%, rgba(255,255,255,0) 72%);
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .puff.p1{ width: 190px; height: 190px; left: -60px; top: 6%;   animation-duration: 19s; }
+  .puff.p2{ width: 120px; height: 120px; right: 4%;  top: 26%;  animation-duration: 15s; animation-delay: -4s; }
+  .puff.p3{ width: 260px; height: 260px; right: -90px; bottom: -70px; animation-duration: 22s; animation-delay: -8s; }
+  .puff.p4{ width: 90px;  height: 90px;  left: 12%;  bottom: 12%; animation-duration: 13s; animation-delay: -2s; }
+  .puff.p5{ width: 140px; height: 140px; left: 46%;  top: -50px;  animation-duration: 18s; animation-delay: -11s; }
+
+  @keyframes drift{
+    from{ transform: translate3d(0,0,0) scale(1); }
+    to  { transform: translate3d(14px,-18px,0) scale(1.06); }
+  }
+
+  /* ---------- 상단 HUD ---------- */
+  .hud{
+    position: relative;
+    z-index: 4;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px clamp(12px, 3.4vw, 22px) 4px;
+  }
+  .hud-btn{
+    flex: 0 0 auto;
+    width: 46px; height: 46px;
+    display: grid; place-items: center;
+    font-size: 21px;
+    border: 1.5px solid var(--card-line);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: 0 4px 12px rgba(120,160,185,.12);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .hud-btn:hover{ background: rgba(255,255,255,.95); }
+  .hud-btn:active{ transform: scale(.94); }
+  .hud-btn.off{ opacity: .55; }
+
+  .hud-center{ flex: 1 1 auto; min-width: 0; text-align: center; }
+  .hud-title{
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    color: var(--ink-soft);
+  }
+  .hud-count{
+    display: inline-block;
+    margin-top: 3px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--mint-deep);
+    background: rgba(255,255,255,.82);
+    border: 1px solid rgba(94,201,174,.30);
+    border-radius: 999px;
+    transition: opacity .3s ease;
+  }
+  .hud-count.hide{ opacity: 0; }
+
+  /* ---------- 화면 공통 ---------- */
+  .stage{
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+  .screen{
+    flex: 1 1 auto;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.5vh, 15px);
+    padding: 4px clamp(14px, 4.4vw, 30px) clamp(10px, 2vh, 22px);
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar{ display: none; }
+  .screen.active{
+    display: flex;
+    animation: screenIn .42s cubic-bezier(.22,.9,.3,1) both;
+  }
+  /* 내용이 화면보다 길어도 위쪽이 잘리지 않게 */
+  #startScreen, #endScreen{ justify-content: flex-start; }
+  #startScreen > :first-child, #endScreen > :first-child{ margin-top: auto; }
+  #startScreen > :last-child,  #endScreen > :last-child{ margin-bottom: auto; }
+  @keyframes screenIn{
+    from{ opacity: 0; transform: translateY(12px) scale(.985); }
+    to  { opacity: 1; transform: none; }
+  }
+
+  /* ---------- 시작 화면 ---------- */
+  .hero{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+  }
+  .hero h1{
+    margin: 2px 0 0;
+    font-size: clamp(20px, 5.6vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #29495c;
+  }
+  .hero p{
+    margin: 4px 0 0;
+    max-width: 30ch;
+    font-size: clamp(12px, 3.2vw, 14px);
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .group{ width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 7px; }
+  .group-title{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding-left: 3px;
+    font-size: clamp(12px, 3.2vw, 13.5px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+  }
+  .group-title .num{
+    display: inline-grid; place-items: center;
+    width: 18px; height: 18px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(140deg, #8fd8c4, #7cc4dd);
+    border-radius: 7px;
+  }
+
+  /* 기간 선택 */
+  .dur-row{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .dur{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 54px;
+    padding: 7px 4px;
+    border: 1.6px solid var(--card-line);
+    border-radius: 17px;
+    background: rgba(255,255,255,.7);
+    box-shadow: 0 4px 12px rgba(120,160,185,.09);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform .14s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .dur .d1{ font-size: clamp(13.5px, 3.7vw, 15.5px); font-weight: 800; }
+  .dur .d2{ font-size: 11.5px; font-weight: 700; color: var(--ink-faint); }
+  .dur[aria-pressed="true"]{
+    border-color: rgba(94,201,174,.85);
+    background: linear-gradient(180deg, #f2fdf9, #e2f7ef);
+    box-shadow: 0 8px 18px rgba(94,201,174,.22);
+    transform: translateY(-1px);
+  }
+  .dur[aria-pressed="true"] .d2{ color: var(--mint-deep); }
+  .dur:active{ transform: scale(.97); }
+
+  /* 마음 날씨 */
+  .mood-grid{
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .mood{
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 72px;
+    padding: 8px 3px;
+    border: 1.6px solid var(--card-line);
+    border-radius: 18px;
+    background: rgba(255,255,255,.7);
+    box-shadow: 0 4px 12px rgba(120,160,185,.09);
+    cursor: pointer;
+    transition: transform .14s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .mood .e{ font-size: clamp(21px, 6.2vw, 27px); line-height: 1.05; }
+  .mood .t{
+    font-size: clamp(10.5px, 2.9vw, 12.5px);
+    font-weight: 700;
+    line-height: 1.24;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .mood[aria-pressed="true"]{
+    border-color: rgba(120,196,221,.9);
+    background: linear-gradient(180deg, #f4fcff, #e7f6fd);
+    box-shadow: 0 8px 18px rgba(120,196,221,.24);
+    transform: translateY(-1px);
+  }
+  .mood[aria-pressed="true"] .t{ color: #34809f; font-weight: 800; }
+  .mood:active{ transform: scale(.97); }
+  .mood-grid.five .mood:nth-child(4){ grid-column: 2 / span 2; }
+
+  /* 끝 화면 마음 날씨 4개 */
+  .mood-grid.four{ grid-template-columns: repeat(2, 1fr); }
+  .mood-grid.four .mood{ grid-column: span 1; min-height: 66px; }
+  @media (min-width: 560px){
+    .mood-grid.four{ grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* 시작 버튼 */
+  .cta{
+    width: 100%;
+    max-width: 540px;
+    min-height: 56px;
+    margin-top: 2px;
+    border: 0;
+    border-radius: 20px;
+    font-size: clamp(15.5px, 4.4vw, 18px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    background: linear-gradient(135deg, #62cdb2 0%, #56b8d9 60%, #6aa9df 100%);
+    box-shadow: 0 12px 24px rgba(79,168,200,.30), inset 0 -2px 0 rgba(0,0,0,.05);
+    cursor: pointer;
+    transition: transform .13s ease, box-shadow .2s ease, filter .2s ease;
+  }
+  .cta:active{ transform: translateY(1px) scale(.99); }
+  .cta:disabled{
+    background: rgba(255,255,255,.6);
+    border: 1.6px dashed rgba(140,178,198,.6);
+    color: var(--ink-faint);
+    box-shadow: none;
+    filter: none;
+    opacity: 1;
+    cursor: default;
+  }
+  .hint{
+    margin: 0;
+    min-height: 15px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- 풍선 ---------- */
+  .balloon{
+    position: relative;
+    width: var(--b);
+    height: calc(var(--b) * 1.29);
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+  .aura{
+    position: absolute;
+    left: -20%; right: -20%; top: -2%; bottom: 8%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 48%,
+                rgba(255,255,255,.9) 0%,
+                rgba(174,226,242,.4) 40%,
+                rgba(174,226,242,0) 70%);
+    pointer-events: none;
+  }
+  .body{
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    height: calc(var(--b) * 1.1);
+    border-radius: 50% 50% 47% 47% / 45% 45% 55% 55%;
+    overflow: hidden;
+    background:
+      radial-gradient(78% 72% at 30% 20%, #fffaf4 0%, #ffdccd 34%, #ffc5b6 68%, #f8b0a6 100%);
+    box-shadow:
+      inset -8px -14px 26px rgba(206,132,142,.26),
+      inset 10px 12px 24px rgba(255,255,255,.72),
+      0 16px 34px rgba(146,178,198,.24);
+    transition: box-shadow .6s ease;
+  }
+  .tint{
+    position: absolute; inset: 0;
+    background: radial-gradient(85% 80% at 68% 76%, #d8f5ea 0%, #c6efdf 48%, rgba(198,239,223,0) 82%);
+    opacity: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .gloss{
+    position: absolute;
+    left: 15%; top: 11%;
+    width: 27%; height: 20%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,255,255,.98), rgba(255,255,255,.4) 62%, rgba(255,255,255,0));
+    filter: blur(.5px);
+  }
+  .gloss.small{
+    left: 23%; top: 32%;
+    width: 11%; height: 8%;
+    opacity: .75;
+  }
+  .face{ position: absolute; inset: 0; }
+  .eye{
+    position: absolute;
+    top: 37%;
+    width: 8.5%; height: 10.5%;
+    background: #5b4a4a;
+    border-radius: 50%;
+    animation: blink 6.5s infinite;
+    transform-origin: center;
+  }
+  .eye.l{ left: 31%; }
+  .eye.r{ right: 31%; }
+  .eye::after{
+    content: "";
+    position: absolute;
+    top: 14%; left: 20%;
+    width: 40%; height: 32%;
+    background: rgba(255,255,255,.92);
+    border-radius: 50%;
+  }
+  @keyframes blink{
+    0%, 90%, 100% { transform: scaleY(1); }
+    94%           { transform: scaleY(.12); }
+  }
+  .mouth{
+    position: absolute;
+    left: 50%; top: 51%;
+    width: 12%; height: 7%;
+    margin-left: -6%;
+    border: 2px solid #5b4a4a;
+    border-top: 0;
+    border-radius: 0 0 999px 999px;
+    border-left-color: transparent;
+    border-right-color: transparent;
+  }
+  .cheek{
+    position: absolute;
+    top: 48%;
+    width: 13%; height: 8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,150,138,.55), rgba(255,150,138,0));
+    filter: blur(.5px);
+  }
+  .cheek.l{ left: 15%; }
+  .cheek.r{ right: 15%; }
+
+  .knot{
+    position: absolute;
+    left: 50%; top: calc(var(--b) * 1.085);
+    width: 0; height: 0;
+    margin-left: calc(var(--b) * -0.045);
+    border-left: calc(var(--b) * 0.045) solid transparent;
+    border-right: calc(var(--b) * 0.045) solid transparent;
+    border-top: calc(var(--b) * 0.06) solid #f3aea6;
+    filter: drop-shadow(0 2px 2px rgba(190,130,130,.25));
+  }
+
+  /* 풍선 + 끈 묶음: 끈은 풍선 크기에 따라 늘었다 줄지 않게 따로 둡니다 */
+  .float-wrap{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    animation: bob 7s ease-in-out infinite;
+  }
+  .string{
+    position: absolute;
+    left: 50%; top: calc(var(--b) * 1.13);
+    width: calc(var(--b) * 0.16); height: calc(var(--b) * 0.16);
+    margin-left: calc(var(--b) * -0.08);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* 시작 화면 미니 풍선 */
+  .mini-wrap{
+    padding: 0;
+    animation: miniFloat 11s ease-in-out infinite;
+  }
+  .balloon.mini{
+    --b: 108px;
+  }
+  @keyframes miniFloat{
+    0%, 100% { transform: scale(.66) translateY(0); }
+    42%      { transform: scale(1) translateY(-2px); }
+    58%      { transform: scale(1) translateY(-2px); }
+  }
+
+  /* ---------- 호흡 화면 ---------- */
+  #playScreen{
+    position: relative;
+    justify-content: flex-start;
+    gap: clamp(4px, .9vh, 10px);
+    padding-top: clamp(2px, 1vh, 10px);
+    overflow: hidden;
+  }
+  .phase-pill{
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.85);
+    border: 1.4px solid rgba(146,181,201,.28);
+    box-shadow: 0 6px 16px rgba(120,160,185,.12);
+    font-size: clamp(14px, 3.9vw, 17px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #2f6f80;
+    transition: color .5s ease, transform .3s ease;
+  }
+  .phase-pill .pi{ font-size: 1.05em; line-height: 1; }
+  .phase-pill.swap{ animation: pillSwap .5s ease; }
+  .phase-pill.is-paused{ color: #8399a6; background: rgba(255,255,255,.7); border-style: dashed; }
+  @keyframes pillSwap{
+    0%   { transform: translateY(-4px) scale(.97); opacity: .4; }
+    100% { transform: none; opacity: 1; }
+  }
+
+  .balloon-stage{
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: clamp(6px, 1.4vh, 16px);
+  }
+  @keyframes bob{
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -5px; }
+  }
+
+  .count-wrap{
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    height: clamp(44px, 7.4vh, 62px);
+  }
+  .count{
+    font-size: clamp(38px, 11vw, 58px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #2c7a89;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .count.pop{ animation: countPop .42s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes countPop{
+    0%   { transform: scale(1.28); opacity: .55; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .count-unit{
+    font-size: clamp(13px, 3.4vw, 15px);
+    font-weight: 800;
+    color: var(--ink-faint);
+  }
+
+  .bar{
+    flex: 0 0 auto;
+    width: min(86%, 460px);
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.8);
+    box-shadow: inset 0 1px 3px rgba(120,150,170,.16);
+    overflow: hidden;
+  }
+  .bar i{
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #a9e6cf, #8fd0e8);
+    transition: background .5s ease;
+  }
+
+  .dots{
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 14px;
+  }
+  .dots.hide{ visibility: hidden; }
+  .dot{
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: rgba(151,190,208,.35);
+    transition: background .35s ease, transform .35s ease, box-shadow .35s ease;
+  }
+  .dot.done{ background: var(--mint); transform: scale(1.05); }
+  .dot.now{ background: var(--sky); box-shadow: 0 0 0 4px rgba(142,202,230,.22); }
+  .dots-note{
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-faint);
+  }
+
+  .controls{
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 460px;
+    justify-content: center;
+  }
+  .pill-btn{
+    flex: 1 1 0;
+    max-width: 190px;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1.5px solid rgba(146,181,201,.34);
+    border-radius: 17px;
+    background: rgba(255,255,255,.85);
+    box-shadow: 0 5px 14px rgba(120,160,185,.12);
+    font-size: clamp(13px, 3.5vw, 14.5px);
+    font-weight: 800;
+    color: #3b6273;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease, border-color .2s ease;
+  }
+  .pill-btn:active{ transform: scale(.97); }
+  .pill-btn.ghost{ color: #7d8f9b; }
+
+  #playScreen.is-paused .balloon{ filter: saturate(.55) brightness(1.03); }
+  #playScreen.is-paused .float-wrap{ animation-play-state: paused; }
+  #playScreen.is-paused .count{ opacity: .45; }
+  #playScreen.is-paused .bar i{ filter: saturate(.6); }
+
+  /* ---------- 완료 화면 ---------- */
+  .end-head{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .badge{
+    position: relative;
+    display: grid; place-items: center;
+    width: clamp(56px, 15vw, 74px);
+    height: clamp(56px, 15vw, 74px);
+    border-radius: 50%;
+    font-size: clamp(28px, 8vw, 36px);
+    background: radial-gradient(circle at 34% 28%, #fffdf6, #ffeccd 58%, #ffe0c4 100%);
+    box-shadow: 0 10px 22px rgba(226,178,140,.30), inset 0 -3px 8px rgba(226,178,140,.2);
+    animation: badgePop .6s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  @keyframes badgePop{
+    0%  { transform: scale(.5) rotate(-12deg); opacity: 0; }
+    100%{ transform: none; opacity: 1; }
+  }
+  .badge::before, .badge::after{
+    content: "✦";
+    position: absolute;
+    font-size: 13px;
+    color: #f6c67a;
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  .badge::before{ top: -4px; right: -10px; }
+  .badge::after{ bottom: -2px; left: -12px; animation-delay: -1.1s; font-size: 10px; }
+  @keyframes twinkle{
+    0%, 100%{ opacity: .25; transform: scale(.85); }
+    50%     { opacity: 1; transform: scale(1.1); }
+  }
+  .end-head h1{
+    margin: 0;
+    font-size: clamp(19px, 5.4vw, 25px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #2c4a5c;
+  }
+  .end-sub{
+    margin: 0;
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .streak{
+    display: inline-block;
+    margin-top: 2px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #8a7a3d;
+    background: rgba(255,241,205,.9);
+    border: 1px solid rgba(238,212,148,.8);
+  }
+  .streak.hide{ display: none; }
+
+  .warm-card{
+    width: 100%;
+    max-width: 540px;
+    padding: clamp(11px, 2.4vh, 16px) clamp(14px, 4vw, 20px);
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(165deg, rgba(255,255,255,.92), rgba(255,249,240,.92));
+    border: 1.4px solid rgba(238,212,170,.6);
+    box-shadow: 0 10px 24px rgba(200,170,130,.16);
+  }
+  .warm-main{
+    margin: 0;
+    font-size: clamp(13.5px, 3.7vw, 16px);
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+    color: #7a5a33;
+  }
+  .warm-sub{
+    margin: 6px 0 0;
+    font-size: clamp(11.5px, 3.1vw, 13px);
+    font-weight: 600;
+    line-height: 1.45;
+    color: #9a8062;
+    min-height: 1.3em;
+  }
+  .shift{
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #a98b63;
+  }
+  .shift.show{ display: flex; animation: screenIn .4s ease both; }
+  .shift .arrow{ opacity: .5; }
+
+  .end-actions{
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 540px;
+  }
+  .btn-lg{
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 52px;
+    padding: 0 12px;
+    border-radius: 18px;
+    font-size: clamp(13.5px, 3.7vw, 15px);
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .12s ease, filter .2s ease;
+  }
+  .btn-lg.primary{
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, #62cdb2, #56b8d9);
+    box-shadow: 0 10px 22px rgba(79,168,200,.26);
+  }
+  .btn-lg.plain{
+    border: 1.5px solid rgba(146,181,201,.34);
+    color: #3b6273;
+    background: rgba(255,255,255,.85);
+    box-shadow: 0 5px 14px rgba(120,160,185,.12);
+  }
+  .btn-lg:active{ transform: scale(.98); }
+
+  .link-btn{
+    border: 0;
+    background: none;
+    padding: 2px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-faint);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* ---------- 짧은 화면 ---------- */
+  @media (max-height: 640px){
+    .mini-wrap{ display: none; }
+    .hero h1{ font-size: clamp(18px, 5vw, 22px); }
+    .hero p{ display: none; }
+    .mood{ min-height: 60px; }
+    .dur{ min-height: 48px; }
+    .cta{ min-height: 50px; }
+    .badge{ width: 48px; height: 48px; font-size: 24px; }
+    .warm-card{ padding: 9px 12px; }
+  }
+  @media (max-height: 560px){
+    .group-title{ display: none; }
+    .screen{ gap: 6px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px){
+    .mini-wrap{ display: none; }
+    .hero p{ display: none; }
+    .end-head .badge{ display: none; }
+  }
+
+  /* ---------- 큰 화면(태블릿) ---------- */
+  @media (min-width: 640px){
+    .hud-btn{ width: 52px; height: 52px; font-size: 24px; border-radius: 18px; }
+    .hud-title{ font-size: 14px; }
+    .hud-count{ font-size: 13px; }
+    .phase-pill{ font-size: 20px; padding: 9px 22px; }
+    .count{ font-size: 72px; }
+    .count-unit{ font-size: 18px; }
+    .count-wrap{ height: 78px; }
+    .bar{ height: 9px; }
+    .dot{ width: 11px; height: 11px; }
+    .controls{ max-width: 560px; gap: 12px; }
+    .pill-btn{ max-width: 240px; min-height: 58px; font-size: 16px; border-radius: 19px; }
+  }
+
+  /* ---------- 짧은 화면(가로 폰) ---------- */
+  @media (max-height: 560px){
+    .hud{ padding: 6px 12px 2px; }
+    .hud-btn{ width: 40px; height: 40px; font-size: 18px; border-radius: 13px; }
+    .hud-title{ font-size: 11.5px; }
+    .hud-count{ font-size: 11px; padding: 1px 8px; margin-top: 1px; }
+    .phase-pill{ font-size: 13.5px; padding: 5px 13px; gap: 5px; }
+    .count-wrap{ height: 40px; }
+    .count{ font-size: 34px; }
+    .count-unit{ font-size: 11px; }
+    .bar{ height: 5px; width: 72%; }
+    .dots{ height: 10px; gap: 5px; }
+    .dot{ width: 7px; height: 7px; }
+    .controls{ max-width: 340px; gap: 7px; }
+    .pill-btn{ min-height: 42px; font-size: 12.5px; border-radius: 14px; max-width: 170px; }
+    .screen{ gap: 5px; padding-top: 2px; padding-bottom: 4px; }
+    .balloon-stage{ padding-bottom: 2px; }
+    .mini-wrap{ display: none; }
+    .hero h1{ font-size: 17px; }
+    .hero p{ display: none; }
+    .badge{ width: 44px; height: 44px; font-size: 22px; }
+    .warm-card{ padding: 8px 12px; }
+    .warm-main{ font-size: 12.5px; }
+    .btn-lg{ min-height: 44px; font-size: 13px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .puff, .balloon.mini, .balloon-stage .balloon, .eye{ animation: none !important; }
+    .screen.active{ animation-duration: .01s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <span class="puff p1"></span>
+  <span class="puff p2"></span>
+  <span class="puff p3"></span>
+  <span class="puff p4"></span>
+  <span class="puff p5"></span>
+</div>
+
+<header class="hud">
+  <a class="hud-btn" id="homeBtn" href="./index.html" aria-label="마음근력 놀이터로 돌아가기">🏠</a>
+  <div class="hud-center">
+    <span class="hud-title">풍선 숨쉬기</span>
+    <span class="hud-count hide" id="hudCount">1 / 5회</span>
+  </div>
+  <button class="hud-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="소리 끄기">🔊</button>
+</header>
+
+<main class="stage">
+
+  <!-- ============ 1. 시작 ============ -->
+  <section class="screen active" id="startScreen" aria-label="숨쉬기 준비">
+    <div class="hero">
+      <div class="float-wrap mini-wrap" aria-hidden="true">
+        <div class="balloon mini">
+          <div class="aura"></div>
+          <div class="body">
+            <div class="tint"></div>
+            <div class="gloss"></div>
+            <div class="gloss small"></div>
+            <div class="face">
+              <span class="eye l"></span>
+              <span class="eye r"></span>
+              <span class="mouth"></span>
+              <span class="cheek l"></span>
+              <span class="cheek r"></span>
+            </div>
+          </div>
+          <div class="knot"></div>
+          <svg class="string" viewBox="0 0 54 38" aria-hidden="true">
+            <path d="M27 2 C40 10 12 18 27 26 C36 31 20 34 24 38" fill="none"
+                  stroke="rgba(120,152,172,.5)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <h1>풍선처럼 숨을 쉬어 봐요</h1>
+      <p>풍선이 커지면 코로 천천히 들이마시고, 작아지면 입으로 길~게 내쉬어요.</p>
+    </div>
+
+    <div class="group">
+      <h2 class="group-title"><span class="num">1</span>얼마나 해 볼까요?</h2>
+      <div class="dur-row" id="durRow" role="group" aria-label="숨쉬기 시간 고르기">
+        <button class="dur" type="button" data-id="1m" data-breaths="5" aria-pressed="true">
+          <span class="d1">1분</span><span class="d2">5회</span>
+        </button>
+        <button class="dur" type="button" data-id="2m" data-breaths="10" aria-pressed="false">
+          <span class="d1">2분</span><span class="d2">10회</span>
+        </button>
+        <button class="dur" type="button" data-id="free" data-breaths="0" aria-pressed="false">
+          <span class="d1">자유 연습</span><span class="d2">마음껏</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2 class="group-title"><span class="num">2</span>지금 내 마음 날씨는?</h2>
+      <div class="mood-grid five" id="beforeGrid" role="group" aria-label="지금 마음 날씨 고르기"></div>
+    </div>
+
+    <button class="cta" id="startBtn" type="button" disabled>마음 날씨를 골라 주세요</button>
+    <p class="hint" id="startHint">위에서 지금 마음과 가장 비슷한 걸 눌러요</p>
+  </section>
+
+  <!-- ============ 2. 호흡 ============ -->
+  <section class="screen" id="playScreen" aria-label="풍선 숨쉬기">
+    <div class="phase-pill" id="phasePill">
+      <span class="pi" id="phaseIcon" aria-hidden="true">🌬️</span>
+      <span id="phaseLabel">코로 천천히 들이마셔요</span>
+    </div>
+
+    <div class="balloon-stage" id="balloonStage">
+      <div class="float-wrap" id="floatWrap">
+        <div class="balloon" id="balloon">
+          <div class="aura"></div>
+          <div class="body">
+            <div class="tint" id="tint"></div>
+            <div class="gloss"></div>
+            <div class="gloss small"></div>
+            <div class="face">
+              <span class="eye l"></span>
+              <span class="eye r"></span>
+              <span class="mouth"></span>
+              <span class="cheek l"></span>
+              <span class="cheek r"></span>
+            </div>
+          </div>
+          <div class="knot"></div>
+          <svg class="string" viewBox="0 0 54 38" aria-hidden="true">
+            <path d="M27 2 C40 10 12 18 27 26 C36 31 20 34 24 38" fill="none"
+                  stroke="rgba(120,152,172,.5)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="count-wrap"><span class="count" id="count">4</span><span class="count-unit">초</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+
+    <div class="controls">
+      <button class="pill-btn" id="pauseBtn" type="button">⏸ 잠깐 쉬기</button>
+      <button class="pill-btn ghost" id="stopBtn" type="button">그만하기</button>
+    </div>
+  </section>
+
+  <!-- ============ 3. 완료 ============ -->
+  <section class="screen" id="endScreen" aria-label="숨쉬기 마무리">
+    <div class="end-head">
+      <div class="badge" id="endBadge">🌈</div>
+      <h1 id="endTitle">숨 쉬기 완주!</h1>
+      <p class="end-sub" id="endSub">5번 숨을 다 쉬었어요</p>
+      <span class="streak hide" id="streakChip">🌱 마음근력 1번째</span>
+    </div>
+
+    <div class="group">
+      <h2 class="group-title"><span class="num">3</span>숨 쉬고 난 뒤 내 마음 날씨는?</h2>
+      <div class="mood-grid four" id="afterGrid" role="group" aria-label="숨 쉰 뒤 마음 날씨 고르기"></div>
+    </div>
+
+    <div class="warm-card" id="warmCard">
+      <p class="shift" id="weatherShift"></p>
+      <p class="warm-main">내 숨을 알아차린 것만으로도<br>마음근력이 쑥 자랐어요!</p>
+      <p class="warm-sub" id="warmSub">숨 쉬고 난 뒤 마음 날씨를 골라 보세요.</p>
+    </div>
+
+    <div class="end-actions">
+      <button class="btn-lg primary" id="replayBtn" type="button">🔄 다시 숨쉬기</button>
+      <a class="btn-lg plain" href="./index.html">🏠 집으로</a>
+    </div>
+    <button class="link-btn" id="changeBtn" type="button">설정 바꾸기</button>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     0. 작은 도구들
+     ========================================================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var nowMs = function () {
+    return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  };
+  var rafFn = function (cb) {
+    return (typeof requestAnimationFrame === "function")
+      ? requestAnimationFrame(cb)
+      : setTimeout(function () { cb(nowMs()); }, 16);
+  };
+  var cafFn = function (id) {
+    if (!id) return;
+    if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(id);
+    else clearTimeout(id);
+  };
+  var easeInOut = function (t) {
+    /* 부드럽게 시작하고 부드럽게 멈추는 숨 곡선 */
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  var store = {
+    get: function (k, d) {
+      try {
+        var v = window.localStorage.getItem(k);
+        return v === null ? d : v;
+      } catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { window.localStorage.setItem(k, v); } catch (e) { /* 저장 못 해도 괜찮아요 */ }
+    }
+  };
+
+  /* =========================================================
+     1. 소리 (Web Audio, 사용자가 누른 뒤에만 울림)
+     ========================================================= */
+  var audio = { ctx: null, master: null, ready: false };
+
+  function ensureAudio() {
+    if (audio.ctx) {
+      if (audio.ctx.state === "suspended" && audio.ctx.resume) {
+        try { audio.ctx.resume(); } catch (e) {}
+      }
+      return audio.ctx;
+    }
+    var AC = (typeof window !== "undefined") && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return null;
+    try {
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = 0.85;
+      var lp = audio.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 3400;
+      audio.master.connect(lp);
+      lp.connect(audio.ctx.destination);
+      audio.ready = true;
+    } catch (e) {
+      audio.ctx = null;
+      audio.ready = false;
+    }
+    return audio.ctx;
+  }
+
+  function tone(freq, delay, dur, gain, type) {
+    if (!audio.ready || !soundOn) return;
+    try {
+      var t0 = audio.ctx.currentTime + (delay || 0);
+      var osc = audio.ctx.createOscillator();
+      var g = audio.ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(audio.master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.06);
+    } catch (e) { /* 소리는 덤이에요 */ }
+  }
+
+  function playPhaseSound(kind) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!audio.ready) return;
+    if (kind === "inhale") {
+      tone(523.25, 0.00, 0.9, 0.055);
+      tone(659.25, 0.16, 1.0, 0.045);
+    } else if (kind === "hold") {
+      tone(783.99, 0.00, 0.55, 0.04);
+    } else if (kind === "exhale") {
+      tone(659.25, 0.00, 0.85, 0.05);
+      tone(523.25, 0.18, 1.0, 0.045);
+      tone(392.00, 0.42, 1.15, 0.038);
+    }
+  }
+
+  function playFinishSound() {
+    ensureAudio();
+    if (!audio.ready) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+      tone(f, i * 0.13, 1.25 - i * 0.1, 0.055 - i * 0.004);
+    });
+  }
+
+  function playTapSound() {
+    tone(720, 0, 0.14, 0.025, "triangle");
+  }
+
+  function playStopSound() {
+    ensureAudio();
+    if (!audio.ready) return;
+    tone(392, 0, 0.7, 0.04);
+    tone(329.63, 0.12, 0.9, 0.035);
+  }
+
+  /* =========================================================
+     2. 자료
+     ========================================================= */
+  var PHASES = [
+    { key: "inhale", label: "코로 천천히 들이마셔요", icon: "🌬️", dur: 4000 },
+    { key: "hold",   label: "잠깐 멈춤",              icon: "✨",  dur: 1000 },
+    { key: "exhale", label: "입으로 길~게 내쉬어요",   icon: "😮‍💨", dur: 6000 }
+  ];
+  var MIN_SCALE = 0.52;
+
+  var BEFORE = [
+    { id: "angry",   emoji: "🔥", label: "화가 나요" },
+    { id: "sad",     emoji: "🌧️", label: "속상해요" },
+    { id: "messy",   emoji: "🌀", label: "머리가 복잡해요" },
+    { id: "so-so",   emoji: "☁️", label: "그냥 그래요" },
+    { id: "good",    emoji: "☀️", label: "기분 좋아요" }
+  ];
+
+  var AFTER = [
+    { id: "calm",    emoji: "☀️", label: "잔잔해졌어요",
+      msg: "마음 날씨가 잔잔해졌네요. 풍선이 작아지듯 마음도 천천히 가라앉았어요." },
+    { id: "light",   emoji: "🌤️", label: "가벼워졌어요",
+      msg: "몸이 가볍다니 정말 잘했어요! 길게 내쉬는 숨이 긴장을 살살 풀어 줬어요." },
+    { id: "happy",   emoji: "🌈", label: "기분이 좋아요",
+      msg: "기분이 좋아졌다니 최고예요! 스스로 마음을 돌본 시간이 마음근력을 키웠어요." },
+    { id: "same",    emoji: "☁️", label: "아직 비슷해요",
+      msg: "아직 비슷해도 괜찮아요. 숨을 알아차리는 힘은 한 번에 자라지 않아요. 한 번 더 해 볼까요?" }
+  ];
+
+  /* =========================================================
+     3. 상태
+     ========================================================= */
+  var S = {
+    screen: "start",
+    durId: "1m",
+    target: 5,
+    breath: 0,          /* 다 쉰 숨의 수 */
+    phase: 0,
+    phaseStart: 0,
+    paused: false,
+    pausedAt: 0,
+    raf: 0,
+    before: null,
+    after: null,
+    lastCount: -1
+  };
+
+  var soundOn = store.get("bb.sound", "1") !== "0";
+
+  /* =========================================================
+     4. 화면 요소
+     ========================================================= */
+  var el = {
+    startScreen: $("startScreen"),
+    playScreen: $("playScreen"),
+    endScreen: $("endScreen"),
+    hudCount: $("hudCount"),
+    soundBtn: $("soundBtn"),
+    durRow: $("durRow"),
+    beforeGrid: $("beforeGrid"),
+    startBtn: $("startBtn"),
+    startHint: $("startHint"),
+    phasePill: $("phasePill"),
+    phaseIcon: $("phaseIcon"),
+    phaseLabel: $("phaseLabel"),
+    balloonStage: $("balloonStage"),
+    balloon: $("balloon"),
+    tint: $("tint"),
+    count: $("count"),
+    barFill: $("barFill"),
+    dots: $("dots"),
+    pauseBtn: $("pauseBtn"),
+    stopBtn: $("stopBtn"),
+    endBadge: $("endBadge"),
+    endTitle: $("endTitle"),
+    endSub: $("endSub"),
+    streakChip: $("streakChip"),
+    afterGrid: $("afterGrid"),
+    weatherShift: $("weatherShift"),
+    warmSub: $("warmSub"),
+    replayBtn: $("replayBtn"),
+    changeBtn: $("changeBtn")
+  };
+
+  /* =========================================================
+     5. 화면 전환
+     ========================================================= */
+  var SCREENS = { start: el.startScreen, play: el.playScreen, end: el.endScreen };
+
+  function show(name) {
+    S.screen = name;
+    Object.keys(SCREENS).forEach(function (k) {
+      SCREENS[k].classList.toggle("active", k === name);
+    });
+    el.hudCount.classList.toggle("hide", name !== "play");
+    if (name === "play") {
+      /* 화면이 보인 뒤에 풍선 크기를 다시 맞춰요 */
+      rafFn(function () { fitBalloon(); });
+    }
+  }
+
+  /* =========================================================
+     6. 마음 날씨 버튼 만들기
+     ========================================================= */
+  function buildMood(list, grid, onPick) {
+    list.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mood";
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("data-id", m.id);
+      var e = document.createElement("span");
+      e.className = "e";
+      e.textContent = m.emoji;
+      var t = document.createElement("span");
+      t.className = "t";
+      t.textContent = m.label;
+      b.appendChild(e);
+      b.appendChild(t);
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(grid.children, function (c) {
+          c.setAttribute("aria-pressed", c === b ? "true" : "false");
+        });
+        playTapSound();
+        onPick(m);
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  buildMood(BEFORE, el.beforeGrid, function (m) {
+    S.before = m;
+    el.startBtn.disabled = false;
+    el.startBtn.textContent = "숨쉬기 시작! 🌬️";
+    el.startHint.textContent = "준비되면 눌러요. 4초 들이마시고, 6초 내쉬어요.";
+  });
+
+  buildMood(AFTER, el.afterGrid, function (m) {
+    S.after = m;
+    el.warmSub.textContent = m.msg;
+    if (S.before) {
+      el.weatherShift.classList.add("show");
+      el.weatherShift.innerHTML =
+        '<span>' + S.before.emoji + " " + S.before.label + "</span>" +
+        '<span class="arrow">→</span>' +
+        "<span>" + m.emoji + " " + m.label + "</span>";
+    }
+  });
+
+  /* =========================================================
+     7. 기간 고르기 / 소리
+     ========================================================= */
+  Array.prototype.forEach.call(el.durRow.children, function (btn) {
+    btn.addEventListener("click", function () {
+      S.durId = btn.getAttribute("data-id");
+      Array.prototype.forEach.call(el.durRow.children, function (c) {
+        c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+      });
+      playTapSound();
+    });
+  });
+
+  function paintSound() {
+    el.soundBtn.textContent = soundOn ? "🔊" : "🔇";
+    el.soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    el.soundBtn.setAttribute("aria-label", soundOn ? "소리 끄기" : "소리 켜기");
+    el.soundBtn.classList.toggle("off", !soundOn);
+  }
+  paintSound();
+
+  el.soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    store.set("bb.sound", soundOn ? "1" : "0");
+    paintSound();
+    if (soundOn) { ensureAudio(); tone(660, 0, 0.2, 0.05); tone(880, 0.1, 0.25, 0.04); }
+  });
+
+  /* 처음 화면을 누르면 오디오를 미리 깨워 둬요 (아이폰 정책) */
+  var unlock = function () { ensureAudio(); };
+  document.addEventListener("pointerdown", unlock, { once: true });
+  document.addEventListener("touchstart", unlock, { once: true, passive: true });
+
+  /* =========================================================
+     8. 풍선 크기 맞추기
+     ========================================================= */
+  function fitBalloon() {
+    if (!el.balloonStage) return;
+    var r = el.balloonStage.getBoundingClientRect();
+    if (!r || r.width < 40 || r.height < 40) return;
+    var pad = 8; /* 끈이 숨 쉴 여유 */
+    var byW = r.width * 0.9;
+    var byH = (r.height - pad) * 0.97 / 1.29;
+    var b = Math.max(80, Math.min(byW, byH, 520));
+    el.balloonStage.style.setProperty("--b", Math.round(b) + "px");
+  }
+
+  if (typeof window.ResizeObserver === "function") {
+    try { new window.ResizeObserver(fitBalloon).observe(el.balloonStage); } catch (e) {}
+  }
+  window.addEventListener("resize", function () {
+    fitBalloon();
+  });
+  if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+    window.screen.orientation.addEventListener("change", function () {
+      setTimeout(fitBalloon, 120);
+    });
+  }
+
+  /* =========================================================
+     9. 숨쉬기 흐름
+     ========================================================= */
+  function breathCountText() {
+    if (!isFinite(S.target)) return "자유 연습 · " + Math.max(1, S.breath + 1) + "회";
+    return Math.min(S.breath + 1, S.target) + " / " + S.target + "회";
+  }
+
+  function updateHud() {
+    el.hudCount.textContent = breathCountText();
+  }
+
+  function buildDots() {
+    el.dots.innerHTML = "";
+    if (!isFinite(S.target)) {
+      el.dots.classList.add("hide");
+      return;
+    }
+    el.dots.classList.remove("hide");
+    for (var i = 0; i < S.target; i++) {
+      var d = document.createElement("span");
+      d.className = "dot";
+      el.dots.appendChild(d);
+    }
+    paintDots();
+  }
+
+  function paintDots() {
+    if (!isFinite(S.target)) return;
+    var kids = el.dots.children;
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].className = "dot" + (i < S.breath ? " done" : (i === S.breath ? " now" : ""));
+    }
+  }
+
+  function setPhaseUI(silent) {
+    var ph = PHASES[S.phase];
+    el.phaseIcon.textContent = ph.icon;
+    el.phaseLabel.textContent = ph.label;
+    el.barFill.style.background =
+      S.phase === 2 ? "linear-gradient(90deg,#a9e6cf,#8fd0e8)"
+                    : (S.phase === 1 ? "linear-gradient(90deg,#c9e7f7,#dfe9ff)"
+                                     : "linear-gradient(90deg,#ffd9cc,#c9e7f7)");
+    if (!silent) {
+      el.phasePill.classList.remove("swap");
+      void el.phasePill.offsetWidth;
+      el.phasePill.classList.add("swap");
+    }
+    S.lastCount = -1;
+  }
+
+  function setCount(n) {
+    if (n === S.lastCount) return;
+    S.lastCount = n;
+    el.count.textContent = String(n);
+    el.count.classList.remove("pop");
+    void el.count.offsetWidth;
+    el.count.classList.add("pop");
+  }
+
+  function render(now) {
+    var ph = PHASES[S.phase];
+    var raw = (now - S.phaseStart) / ph.dur;
+    var t = clamp(raw, 0, 1);
+    var e = easeInOut(t);
+    var scale, tint;
+
+    if (S.phase === 0) {
+      scale = MIN_SCALE + (1 - MIN_SCALE) * e;
+      tint = 0.42 * (1 - e);
+    } else if (S.phase === 1) {
+      scale = 1 + 0.016 * Math.sin(t * Math.PI);
+      tint = 0.05;
+    } else {
+      scale = 1 - (1 - MIN_SCALE) * e;
+      tint = 0.05 + 0.5 * e;
+    }
+
+    el.balloon.style.transform = "scale(" + scale.toFixed(4) + ")";
+    el.tint.style.opacity = tint.toFixed(3);
+    el.barFill.style.width = (t * 100).toFixed(2) + "%";
+
+    var remain = Math.ceil((ph.dur - (now - S.phaseStart)) / 1000);
+    setCount(clamp(remain, 1, Math.ceil(ph.dur / 1000)));
+  }
+
+  function playCurrentPhaseSound() {
+    playPhaseSound(PHASES[S.phase].key);
+  }
+
+  function frame(now) {
+    if (S.paused || S.screen !== "play") return;
+
+    var guard = 0;
+    while (guard++ < 24) {
+      var ph = PHASES[S.phase];
+      if (now - S.phaseStart < ph.dur) break;
+
+      S.phaseStart += ph.dur;
+      if (S.phase < PHASES.length - 1) {
+        S.phase += 1;
+      } else {
+        S.phase = 0;
+        S.breath += 1;
+        updateHud();
+        paintDots();
+        if (isFinite(S.target) && S.breath >= S.target) {
+          finish("done");
+          return;
+        }
+      }
+      setPhaseUI(false);
+      playCurrentPhaseSound();
+    }
+
+    render(now);
+    S.raf = rafFn(frame);
+  }
+
+  function startSession() {
+    if (!S.before) return;
+
+    var btn = null;
+    Array.prototype.forEach.call(el.durRow.children, function (c) {
+      if (c.getAttribute("data-id") === S.durId) btn = c;
+    });
+    var n = btn ? parseInt(btn.getAttribute("data-breaths"), 10) : 5;
+    S.target = n > 0 ? n : Infinity;
+
+    S.breath = 0;
+    S.phase = 0;
+    S.paused = false;
+    S.after = null;
+    S.lastCount = -1;
+
+    cafFn(S.raf);
+    el.pauseBtn.textContent = "⏸ 잠깐 쉬기";
+    el.playScreen.classList.remove("is-paused");
+    el.phasePill.classList.remove("is-paused");
+    el.balloon.classList.remove("paused");
+
+    /* 완료 화면 초기화 */
+    el.weatherShift.classList.remove("show");
+    el.weatherShift.innerHTML = "";
+    el.warmSub.textContent = "숨 쉬고 난 뒤 마음 날씨를 골라 보세요.";
+    Array.prototype.forEach.call(el.afterGrid.children, function (c) {
+      c.setAttribute("aria-pressed", "false");
+    });
+
+    ensureAudio();
+    show("play");
+    fitBalloon();
+    buildDots();
+    updateHud();
+    setPhaseUI(true);
+    el.barFill.style.width = "0%";
+    el.count.textContent = "4";
+
+    S.phaseStart = nowMs();
+    playCurrentPhaseSound();
+    render(nowMs());
+    S.raf = rafFn(frame);
+  }
+
+  function pauseSession() {
+    if (S.screen !== "play" || S.paused) return;
+    S.paused = true;
+    S.pausedAt = nowMs();
+    cafFn(S.raf);
+    S.raf = 0;
+    el.pauseBtn.textContent = "▶ 계속하기";
+    el.phaseIcon.textContent = "⏸";
+    el.phaseLabel.textContent = "잠깐 쉬는 중이에요";
+    el.phasePill.classList.add("is-paused");
+    el.playScreen.classList.add("is-paused");
+    el.balloon.classList.add("paused");
+  }
+
+  function resumeSession() {
+    if (S.screen !== "play" || !S.paused) return;
+    var gap = nowMs() - S.pausedAt;
+    S.phaseStart += gap;
+    S.paused = false;
+    el.pauseBtn.textContent = "⏸ 잠깐 쉬기";
+    el.phasePill.classList.remove("is-paused");
+    el.playScreen.classList.remove("is-paused");
+    el.balloon.classList.remove("paused");
+    S.lastCount = -1;
+    setPhaseUI(true);
+    S.raf = rafFn(frame);
+  }
+
+  function togglePause() {
+    if (S.paused) resumeSession(); else pauseSession();
+    playTapSound();
+  }
+
+  function finish(reason) {
+    cafFn(S.raf);
+    S.raf = 0;
+    S.paused = false;
+    el.playScreen.classList.remove("is-paused");
+    el.balloon.classList.remove("paused");
+
+    var done = reason === "done";
+    el.endBadge.textContent = done ? "🌈" : "🍀";
+    el.endTitle.textContent = done ? "숨 쉬기 완주!" : "여기까지 해도 괜찮아요";
+    if (S.breath > 0) {
+      el.endSub.textContent = S.breath + "번 숨을 " + (done ? "다 쉬었어요" : "쉬었어요");
+    } else {
+      el.endSub.textContent = "다음에 다시 해 봐요";
+    }
+
+    /* 마음근력 기록 */
+    var chip = el.streakChip;
+    if (done) {
+      var total = parseInt(store.get("bb.count", "0"), 10) || 0;
+      total += 1;
+      store.set("bb.count", String(total));
+      chip.textContent = "🌱 마음근력 " + total + "번째";
+      chip.classList.remove("hide");
+    } else {
+      chip.classList.add("hide");
+    }
+
+    show("end");
+    if (done) playFinishSound(); else playStopSound();
+  }
+
+  /* =========================================================
+     10. 버튼 연결
+     ========================================================= */
+  el.startBtn.addEventListener("click", function () {
+    if (el.startBtn.disabled) return;
+    startSession();
+  });
+
+  el.pauseBtn.addEventListener("click", togglePause);
+
+  el.stopBtn.addEventListener("click", function () {
+    if (S.screen !== "play") return;
+    finish("stop");
+  });
+
+  el.replayBtn.addEventListener("click", function () {
+    playTapSound();
+    startSession();
+  });
+
+  el.changeBtn.addEventListener("click", function () {
+    playTapSound();
+    show("start");
+    el.startBtn.disabled = !S.before;
+    el.startBtn.textContent = S.before ? "숨쉬기 시작! 🌬️" : "마음 날씨를 골라 주세요";
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (S.screen !== "play") return;
+    if (ev.code === "Space" || ev.key === " ") {
+      ev.preventDefault();
+      togglePause();
+    } else if (ev.key === "Escape") {
+      finish("stop");
+    }
+  });
+
+  /* 다른 앱으로 갔다 오면 잠깐 멈춰 둬요 */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && S.screen === "play") pauseSession();
+  });
+
+  /* 화면 잠금/뒤로 가기에서 타이머를 정리해요 */
+  window.addEventListener("pagehide", function () {
+    cafFn(S.raf);
+    S.raf = 0;
+  });
+
+  /* 시작 상태 */
+  show("start");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ff">
+<title>🧘 내 몸 스캔 탐험 · 마음근력 놀이터</title>
+<style>
+  :root{
+    --lav:#b9a7e8; --lav-deep:#7d68bb; --lav-soft:#efe7ff;
+    --peach:#ffb99a; --peach-deep:#f08a6d;
+    --cream:#fff8f0; --paper:#fffdfa;
+    --ink:#4a3f63; --ink-2:#6e6389; --ink-3:#9a90b0;
+    --line:#e9e1f7;
+    --shadow:0 10px 28px rgba(125,100,175,.15);
+    --accent:#8e79c9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 80% at 10% 0%, #ffe8d8 0%, rgba(255,232,216,0) 55%),
+      radial-gradient(120% 80% at 92% 4%, #e3d9ff 0%, rgba(227,217,255,0) 52%),
+      radial-gradient(90% 70% at 50% 110%, #fff3de 0%, rgba(255,243,222,0) 60%),
+      linear-gradient(180deg,#fbf7ff 0%, #fff9f3 60%, #fff3e8 100%);
+    background-attachment:fixed;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;
+    -webkit-text-size-adjust:100%;
+    touch-action:manipulation;
+  }
+  .hidden{display:none !important}
+  button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid rgba(125,104,187,.45);outline-offset:2px}
+
+  #app{
+    height:100vh;
+    height:100dvh;
+    display:flex;flex-direction:column;gap:6px;
+    padding-top:max(8px, env(safe-area-inset-top));
+    padding-bottom:max(4px, env(safe-area-inset-bottom));
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+  }
+
+  /* ---------------- HUD ---------------- */
+  #hud{display:flex;align-items:center;gap:8px;padding:0 clamp(8px,2vw,16px);flex:none}
+  .homebtn{
+    display:inline-grid;place-items:center;flex:none;
+    width:44px;height:44px;border-radius:15px;
+    background:#fff;font-size:21px;line-height:1;
+    box-shadow:0 5px 14px rgba(125,100,175,.16);
+    transition:transform .12s;
+  }
+  .homebtn:active{transform:scale(.93)}
+  .brand{
+    display:flex;align-items:center;gap:6px;min-width:0;
+    font-weight:900;font-size:clamp(13px,2.1vw,17px);color:#5b4b7d;
+    letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .brand .b-emoji{font-size:1.15em}
+  .hud-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+  .step-pill{
+    display:flex;align-items:baseline;gap:3px;
+    background:#fff;border-radius:999px;padding:7px 13px;
+    box-shadow:0 5px 14px rgba(125,100,175,.14);
+    font-weight:900;line-height:1;
+  }
+  .step-pill b{font-size:clamp(15px,2.3vw,19px);color:var(--lav-deep);font-variant-numeric:tabular-nums}
+  .step-pill span{font-size:11px;font-weight:800;color:var(--ink-3)}
+  .iconbtn{
+    display:grid;place-items:center;flex:none;
+    width:44px;height:44px;border-radius:15px;
+    background:#fff;font-size:20px;line-height:1;
+    box-shadow:0 5px 14px rgba(125,100,175,.16);
+    transition:transform .12s, opacity .2s;
+  }
+  .iconbtn:active{transform:scale(.93)}
+  .iconbtn.off{opacity:.55}
+
+  /* ---------------- 스테이지 ---------------- */
+  #stage{
+    position:relative;
+    flex:1;min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+    gap:clamp(6px,1.2vw,12px);
+    padding:0 clamp(8px,1.6vw,16px) clamp(6px,1.2vw,12px);
+  }
+
+  .char-wrap{
+    position:relative;min-height:0;overflow:hidden;
+    border-radius:clamp(20px,3vw,30px);
+    background:
+      radial-gradient(circle at 50% 18%, #ffffff 0%, #fdf8ff 58%, #f5ecff 100%);
+    box-shadow:var(--shadow);
+    display:grid;place-items:stretch;
+    padding:4px 4px 22px;
+  }
+  #kid{width:100%;height:100%;min-width:0;min-height:0;display:block;overflow:visible}
+  .char-tip{
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    font-size:clamp(9.5px,1.3vw,11.5px);font-weight:800;color:#9a8cb8;
+    background:rgba(255,255,255,.8);padding:4px 10px;border-radius:999px;
+    white-space:nowrap;pointer-events:none;
+  }
+
+  /* ---------------- 패널 ---------------- */
+  .panel{
+    position:relative;min-height:0;
+    display:flex;flex-direction:column;gap:clamp(6px,1.3vh,12px);
+    justify-content:center;
+    justify-content:safe center;
+    background:var(--paper);
+    border-radius:clamp(20px,3vw,30px);
+    box-shadow:var(--shadow);
+    padding:clamp(12px,2.2vw,26px);
+    overflow-y:auto;scrollbar-width:none;
+  }
+  .panel::-webkit-scrollbar{display:none}
+  .panel{transition:opacity .35s ease}
+  body.intro-open .panel{opacity:0}
+  .panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .zone-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--lav-soft);color:var(--lav-deep);
+    border-radius:999px;padding:6px 13px;
+    font-weight:900;font-size:clamp(11.5px,1.6vw,13.5px);
+    white-space:nowrap;
+  }
+  .zone-chip #zoneEmoji{font-size:1.15em}
+  .dots{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:#e6ddf8;display:inline-block;
+    transition:background .3s, transform .3s;
+  }
+  .dot.done{background:#8edcc4}
+  .dot.cur{background:var(--lav-deep);transform:scale(1.25)}
+
+  .zone-title{
+    margin:0;
+    font-size:clamp(18px,2.9vw,30px);
+    line-height:1.22;letter-spacing:-.5px;
+    color:#463a63;word-break:keep-all;
+  }
+  .guide{
+    margin:0;
+    font-size:clamp(12.5px,1.75vw,17px);
+    line-height:1.55;color:var(--ink-2);
+    word-break:keep-all;
+    min-height:calc(1.55em * 2);
+  }
+
+  .action{display:flex;flex-direction:column;gap:7px}
+  .bigbtn{
+    position:relative;width:100%;
+    min-height:clamp(64px,9vh,92px);
+    padding:8px 16px;
+    border-radius:clamp(18px,2.4vw,26px);
+    background:linear-gradient(160deg,#ffd4bb,#ffb492 55%,#f89e8b);
+    color:#6b3d47;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    box-shadow:0 8px 0 #e98e75, 0 16px 26px rgba(233,142,117,.28);
+    transition:transform .12s, box-shadow .12s, background .35s ease;
+  }
+  .bigbtn:active{transform:translateY(6px);box-shadow:0 2px 0 #e98e75, 0 6px 12px rgba(233,142,117,.22)}
+  .bigbtn:disabled{cursor:default}
+  .bigbtn:disabled:active{transform:none;box-shadow:0 8px 0 #e98e75, 0 16px 26px rgba(233,142,117,.28)}
+  .panel[data-phase="tight"] .bigbtn{
+    background:linear-gradient(160deg,#ffc49b,#ff9b79 55%,#f4827b);
+    box-shadow:0 8px 0 #dc7a6a, 0 16px 26px rgba(220,122,106,.3);
+  }
+  .panel[data-phase="release"] .bigbtn{
+    background:linear-gradient(160deg,#b8ecd8,#8edcc4 55%,#82cfd6);
+    color:#21564b;
+    box-shadow:0 8px 0 #6dbba6, 0 16px 26px rgba(109,184,166,.3);
+  }
+  .bb-emoji{font-size:clamp(26px,4vw,34px);line-height:1;flex:none}
+  .panel[data-phase="idle"] .bb-emoji{animation:nudge 1.8s ease-in-out infinite}
+  .bb-main{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
+  .bb-main b{font-size:clamp(16px,2.4vw,21px);font-weight:900;letter-spacing:-.3px;line-height:1.2}
+  .bb-main small{font-size:clamp(10.5px,1.4vw,12.5px);font-weight:800;opacity:.72;line-height:1.25}
+  .bb-count{
+    margin-left:auto;flex:none;
+    display:grid;place-items:center;
+    width:46px;height:46px;border-radius:50%;
+    background:rgba(255,255,255,.82);
+    font-size:23px;font-weight:900;color:#8b4b5b;
+    font-variant-numeric:tabular-nums;
+  }
+  .bb-count:empty{display:none}
+  .panel[data-phase="release"] .bb-count{color:#266257}
+  .phasebar{
+    height:9px;margin-top:4px;border-radius:999px;background:#f0e9fb;overflow:hidden;
+  }
+  .phasebar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ffd7a8,#ff9f7d);
+  }
+  .panel[data-phase="release"] .phasebar i{background:linear-gradient(90deg,#b7ecd9,#8edcc4)}
+
+  /* 체크인 */
+  .checkin{display:flex;flex-direction:column;gap:9px;animation:popIn .32s ease both}
+  .checkin-q{margin:0;font-weight:900;font-size:clamp(13.5px,2vw,16.5px);color:#544674;word-break:keep-all}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{
+    flex:1 1 0;min-width:88px;
+    min-height:clamp(52px,7.2vh,68px);
+    border-radius:18px;border:2px solid var(--line);
+    background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-weight:900;font-size:clamp(12px,1.7vw,14.5px);color:#5f5378;
+    transition:transform .12s, border-color .18s, box-shadow .18s, background .18s;
+  }
+  .chip .c-emoji{font-size:clamp(20px,2.6vw,24px);line-height:1}
+  .chip:active{transform:scale(.96)}
+  .chip[aria-pressed="true"]{
+    border-color:var(--lav-deep);
+    background:linear-gradient(180deg,#ffffff,#f4edff);
+    box-shadow:0 0 0 4px rgba(125,104,187,.14);
+    color:#4c3d75;
+  }
+  .nextbtn{
+    width:100%;min-height:clamp(48px,6.2vh,56px);
+    border-radius:18px;font-weight:900;font-size:clamp(14px,2vw,16.5px);
+    color:#22564b;
+    background:linear-gradient(160deg,#c4f0e0,#93e0c8);
+    box-shadow:0 6px 0 #79c4af, 0 12px 20px rgba(121,196,175,.26);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .nextbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #79c4af,0 6px 10px rgba(121,196,175,.2)}
+
+  /* ---------------- 오버레이 ---------------- */
+  .overlay{
+    position:absolute;inset:0;z-index:30;
+    display:grid;place-items:center;
+    place-items:safe center;
+    padding:clamp(8px,2.5vw,24px);
+    background:rgba(255,250,246,.12);
+    -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
+    border-radius:clamp(20px,3vw,30px);
+    overflow-y:auto;
+    animation:fadeIn .3s ease both;
+  }
+  .card{
+    position:relative;
+    width:min(100%,470px);
+    max-height:100%;
+    background:#fff;
+    border-radius:28px;
+    padding:clamp(16px,3vw,30px);
+    box-shadow:0 18px 44px rgba(125,100,175,.22);
+    border:2px solid #fff;
+    display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px);
+    text-align:center;
+  }
+  .hero{
+    position:relative;width:clamp(86px,14vh,120px);height:clamp(86px,14vh,120px);
+    border-radius:50%;display:grid;place-items:center;flex:none;
+    background:radial-gradient(circle at 50% 40%,#fff2e4,#eadfff 70%,#e3d6ff);
+    box-shadow:inset 0 -6px 14px rgba(150,120,200,.18);
+  }
+  .hero span{font-size:clamp(42px,7vh,58px);line-height:1;animation:breathe 3.6s ease-in-out infinite}
+  .hero::after{
+    content:"";position:absolute;inset:-10px;border-radius:50%;
+    border:3px dashed rgba(185,167,232,.55);
+    animation:spin 24s linear infinite;
+  }
+  .card-title{margin:0;font-size:clamp(20px,3.4vw,28px);letter-spacing:-.6px;color:#463a63;word-break:keep-all}
+  .card-sub{margin:0;font-size:clamp(12.5px,1.8vw,15px);line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .card-sub b{color:#7d68bb}
+  .mini-zones{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+  .mini-zones span{
+    background:#f7f2ff;color:#6d5f92;border-radius:999px;
+    padding:5px 10px;font-size:clamp(10.5px,1.4vw,12px);font-weight:800;white-space:nowrap;
+  }
+  .startbtn{
+    width:100%;min-height:clamp(54px,7.5vh,64px);
+    border-radius:20px;font-weight:900;font-size:clamp(16px,2.4vw,19px);color:#6b3d47;
+    background:linear-gradient(160deg,#ffd3b8,#ffa889 55%,#f89480);
+    box-shadow:0 8px 0 #e98e75, 0 16px 26px rgba(233,142,117,.3);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .startbtn:active{transform:translateY(5px);box-shadow:0 3px 0 #e98e75,0 8px 14px rgba(233,142,117,.24)}
+  .card-note{margin:0;font-size:clamp(10.5px,1.45vw,12.5px);font-weight:800;color:#a294bd;word-break:keep-all}
+
+  /* 완료 */
+  .medal{position:relative;flex:none}
+  .medal-ring{
+    width:clamp(82px,12vh,104px);height:clamp(82px,12vh,104px);border-radius:50%;
+    background:conic-gradient(#ffb3a7,#ffd98e,#a8e6d2,#b6c8ff,#d9b3ff,#ffb3a7);
+    display:grid;place-items:center;
+    animation:spin 10s linear infinite;
+    box-shadow:0 12px 26px rgba(150,120,200,.28);
+  }
+  .medal-ring span{
+    width:76%;height:76%;border-radius:50%;background:#fff;
+    display:grid;place-items:center;font-size:clamp(30px,5vh,42px);
+    animation:spinBack 10s linear infinite;
+  }
+  .done-msg{
+    margin:0;font-weight:900;color:#6b4a8f;font-size:clamp(14px,2.1vw,17px);
+    line-height:1.5;word-break:keep-all;
+    background:linear-gradient(180deg,#fff6ec,#ffeede);
+    border-radius:16px;padding:10px 14px;width:100%;
+  }
+  .summary{width:100%;display:flex;flex-direction:column;gap:5px}
+  .sum-row{
+    display:flex;align-items:center;gap:8px;
+    background:#f8f5ff;border-radius:13px;padding:7px 11px;
+    font-size:clamp(11.5px,1.6vw,13.5px);font-weight:800;color:#5f5378;
+  }
+  .sum-emoji{font-size:1.15em;line-height:1}
+  .sum-name{min-width:5.2em;text-align:left;color:#4c4070}
+  .sum-feel{margin-left:auto;background:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap;color:#7d68bb}
+  .done-btns{display:flex;gap:8px;width:100%}
+  .done-btns .startbtn{flex:1.15;min-height:clamp(50px,6.6vh,58px);font-size:clamp(14.5px,2vw,17px)}
+  .ghostbtn{
+    flex:.85;min-height:clamp(50px,6.6vh,58px);
+    border-radius:20px;display:grid;place-items:center;
+    background:#f2edfb;color:#6d5f92;font-weight:900;font-size:clamp(14px,1.9vw,16px);
+    transition:transform .12s;
+  }
+  .ghostbtn:active{transform:scale(.97)}
+
+  .confetti{position:absolute;top:-8%;pointer-events:none;animation:fall 2.9s linear forwards;z-index:31}
+
+  /* ---------------- SVG 상태 ---------------- */
+  #kid g,#kid ellipse,#kid path,#kid circle,#kid rect{transform-box:fill-box;transform-origin:center}
+
+  #kid .halo{opacity:0;transition:opacity .4s ease;filter:blur(3px)}
+  #kid[data-active="head"] [data-zone="head"] .halo,
+  #kid[data-active="shoulders"] [data-zone="shoulders"] .halo,
+  #kid[data-active="belly"] [data-zone="belly"] .halo,
+  #kid[data-active="arms"] [data-zone="arms"] .halo,
+  #kid[data-active="legs"] [data-zone="legs"] .halo{opacity:.9;animation:haloPulse 2.1s ease-in-out infinite}
+
+  #hits [data-hit]{cursor:pointer}
+  #hits path{pointer-events:stroke}
+
+  #kid .eyes-open,#kid .eyes-closed,#kid .wrinkles,#kid .mouth-smile,#kid .mouth-tight,
+  #kid .fingers,#kid .strain,#kid .spark,#kid .blush,#kid .belly{transition:opacity .3s ease, transform .5s cubic-bezier(.34,1.4,.64,1)}
+
+  /* 머리·이마 */
+  #kid.is-tight[data-active="head"] .eyes-open{opacity:0}
+  #kid.is-tight[data-active="head"] .eyes-closed{opacity:1}
+  #kid.is-tight[data-active="head"] .wrinkles{opacity:1}
+  #kid.is-tight[data-active="head"] .mouth-smile{opacity:0}
+  #kid.is-tight[data-active="head"] .mouth-tight{opacity:1}
+  #kid.is-tight[data-active="head"] .blush{opacity:.85}
+  #kid.is-tight[data-active="head"] [data-zone="head"] .strain{opacity:1}
+  #kid.is-tight[data-active="head"] #headGroup{animation:headShake .62s ease-in-out infinite}
+  #kid.is-release[data-active="head"] #headGroup{animation:headRelax .95s cubic-bezier(.34,1.5,.64,1) both}
+  #kid.is-release[data-active="head"] [data-zone="head"] .spark{opacity:1;animation:twinkle 1.1s ease-in-out infinite}
+
+  /* 어깨·목 */
+  #kid.is-tight[data-active="shoulders"] #armGroup{animation:shrugUp .5s cubic-bezier(.34,1.5,.64,1) both}
+  #kid.is-tight[data-active="shoulders"] #headGroup{animation:sinkDown .5s ease both}
+  #kid.is-tight[data-active="shoulders"] [data-zone="shoulders"] .strain{opacity:1}
+  #kid.is-release[data-active="shoulders"] #armGroup{animation:shrugDown .9s cubic-bezier(.34,1.5,.64,1) both}
+  #kid.is-release[data-active="shoulders"] #headGroup{animation:riseUp .9s cubic-bezier(.34,1.5,.64,1) both}
+  #kid.is-release[data-active="shoulders"] [data-zone="shoulders"] .spark{opacity:1;animation:twinkle 1.1s ease-in-out infinite}
+
+  /* 가슴·배 */
+  #kid.is-tight[data-active="belly"] .belly{transform:scale(1.14)}
+  #kid.is-tight[data-active="belly"] [data-zone="belly"] .strain{opacity:1}
+  #kid.is-tight[data-active="belly"] .breath-ring{opacity:.85;animation:ringPulse 1.4s ease-in-out infinite}
+  #kid.is-release[data-active="belly"] .belly{transform:scale(.88)}
+  #kid.is-release[data-active="belly"] [data-zone="belly"] .spark{opacity:1;animation:twinkle 1.1s ease-in-out infinite}
+
+  /* 양손·팔 */
+  #kid.is-tight[data-active="arms"] .hand{transform:scale(.7)}
+  #kid.is-tight[data-active="arms"] .fingers{opacity:0}
+  #kid.is-tight[data-active="arms"] [data-zone="arms"] .strain{opacity:1}
+  #kid.is-release[data-active="arms"] .hand{transform:scale(1.1)}
+  #kid.is-release[data-active="arms"] .fingers{opacity:1}
+  #kid.is-release[data-active="arms"] [data-zone="arms"] .spark{opacity:1;animation:twinkle 1.1s ease-in-out infinite}
+
+  /* 다리·발바닥 */
+  #kid.is-tight[data-active="legs"] .legs-art{transform:scaleY(.975)}
+  #kid.is-tight[data-active="legs"] .foot{transform:scaleX(1.09)}
+  #kid.is-tight[data-active="legs"] [data-zone="legs"] .strain{opacity:1}
+  #kid.is-release[data-active="legs"] .legs-art{animation:legRelax .9s cubic-bezier(.34,1.6,.64,1) both}
+  #kid.is-release[data-active="legs"] [data-zone="legs"] .spark{opacity:1;animation:twinkle 1.1s ease-in-out infinite}
+
+  /* ---------------- 키프레임 ---------------- */
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes nudge{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.06)}}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinBack{to{transform:rotate(-360deg)}}
+  @keyframes haloPulse{0%,100%{opacity:.55}50%{opacity:.95}}
+  @keyframes ringPulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.85;transform:scale(1.18)}}
+  @keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+  @keyframes headShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2.4px) rotate(-.8deg)}75%{transform:translateX(2.4px) rotate(.8deg)}}
+  @keyframes headRelax{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-4px) scale(1.03)}70%{transform:translateY(1px) scale(.995)}100%{transform:translateY(0) scale(1)}}
+  @keyframes shrugUp{from{transform:translateY(0)}to{transform:translateY(-13px)}}
+  @keyframes shrugDown{0%{transform:translateY(-13px)}55%{transform:translateY(3px)}100%{transform:translateY(0)}}
+  @keyframes sinkDown{from{transform:translateY(0)}to{transform:translateY(5px)}}
+  @keyframes riseUp{0%{transform:translateY(5px)}60%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+  @keyframes legRelax{0%{transform:scaleY(.975)}55%{transform:scaleY(1.012)}100%{transform:scaleY(1)}}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(620px) rotate(320deg);opacity:0}}
+  @keyframes idleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  #bodyBob{animation:idleBob 4.6s ease-in-out infinite}
+
+  /* ---------------- 반응형 ---------------- */
+  @media (max-width:720px), (orientation:portrait){
+    #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+    #intro{place-items:end center;padding-bottom:14px}
+    .char-tip{font-size:9.5px;bottom:4px}
+    .dots{gap:3px}
+    .dot{width:8px;height:8px}
+  }
+  @media (min-width:760px) and (min-aspect-ratio:1/1){
+    #intro{place-items:center end;padding-right:clamp(12px,2vw,28px);padding-left:0}
+  }
+  @media (max-height:640px){
+    .panel{padding:10px 14px;gap:7px}
+    .zone-title{font-size:clamp(16px,2.6vw,22px)}
+    .guide{min-height:0;font-size:clamp(11.5px,1.6vw,14px)}
+    .bigbtn{min-height:60px;border-radius:18px}
+    .bb-main b{font-size:clamp(15px,2.2vw,18px)}
+    .chip{min-height:48px}
+    .nextbtn{min-height:44px}
+    .zone-chip{padding:5px 11px}
+  }
+  @media (max-height:520px){
+    .brand .b-text{display:none}
+    .char-tip{display:none}
+    .panel{padding:10px 14px;gap:6px}
+    .zone-title{font-size:clamp(15px,2.4vw,19px)}
+    .guide{min-height:0;font-size:clamp(11px,1.5vw,13px)}
+    .bigbtn{min-height:56px;padding:6px 12px;border-radius:18px}
+    .bb-main b{font-size:15px}
+    .bb-count{width:38px;height:38px;font-size:19px}
+    .chip{min-height:44px}
+    .chip .c-emoji{font-size:18px}
+    .nextbtn{min-height:42px}
+    .card{gap:7px;padding:12px 16px}
+    .hero{width:64px;height:64px}
+    .hero span{font-size:34px}
+    .medal-ring{width:66px;height:66px}
+    .done-msg{font-size:13px;padding:7px 10px}
+    .sum-row{padding:4px 9px;font-size:11.5px;gap:6px}
+    .summary{gap:4px}
+    .card-title{font-size:18px}
+    .done-btns .startbtn,.ghostbtn{min-height:42px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #bodyBob,.hero span,.hero::after,.medal-ring,.medal-ring span,.dot{animation:none !important}
+    #kid .halo{animation:none !important;opacity:.8}
+  }
+</style>
+</head>
+<body class="intro-open">
+<div id="app">
+  <header id="hud">
+    <a class="homebtn" href="./index.html" aria-label="마음근력 놀이터 처음으로">🏠</a>
+    <div class="brand"><span class="b-emoji">🧘</span><span class="b-text">내 몸 스캔 탐험</span></div>
+    <div class="hud-right">
+      <div class="step-pill" aria-live="polite"><b id="stepNow">1</b><span>/&nbsp;5</span></div>
+      <button class="iconbtn" id="soundBtn" type="button" aria-label="소리 끄기" aria-pressed="true">🔊</button>
+    </div>
+  </header>
+
+  <main id="stage" data-zone="head">
+    <section class="char-wrap">
+      <svg id="kid" viewBox="0 0 320 470" preserveAspectRatio="xMidYMid meet" data-active="head" role="group" aria-label="몸 캐릭터 — 부위를 눌러 그곳으로 이동할 수 있어요">
+        <defs>
+          <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe6d2"/><stop offset="100%" stop-color="#f8c6a6"/>
+          </linearGradient>
+          <linearGradient id="gShirt" x1="0" y1="0" x2=".6" y2="1">
+            <stop offset="0%" stop-color="#d5c7f8"/><stop offset="100%" stop-color="#a791e2"/>
+          </linearGradient>
+          <linearGradient id="gBelly" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fbf6ff"/><stop offset="100%" stop-color="#e5d8ff"/>
+          </linearGradient>
+          <linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7d5745"/><stop offset="100%" stop-color="#54372a"/>
+          </linearGradient>
+        </defs>
+
+        <g id="halos">
+          <g data-zone="head"><ellipse class="halo" cx="160" cy="98" rx="80" ry="76" fill="#c9b6f5"/></g>
+          <g data-zone="shoulders"><ellipse class="halo" cx="160" cy="180" rx="96" ry="34" fill="#ffc9ab"/></g>
+          <g data-zone="belly"><ellipse class="halo" cx="160" cy="244" rx="72" ry="64" fill="#ffdca4"/></g>
+          <g data-zone="arms"><ellipse class="halo" cx="160" cy="240" rx="116" ry="74" fill="#a8e6d2"/></g>
+          <g data-zone="legs"><ellipse class="halo" cx="160" cy="378" rx="80" ry="76" fill="#b8d2ff"/></g>
+        </g>
+
+        <g id="art">
+          <ellipse class="ground" cx="160" cy="434" rx="98" ry="15" fill="#cbb9ea" opacity=".26"/>
+          <g id="bodyBob">
+
+            <!-- 다리·발 -->
+            <g class="zone-art" data-zone="legs">
+              <g class="legs-art">
+                <path d="M140 300 v96" stroke="#f9cdae" stroke-width="36" stroke-linecap="round" fill="none"/>
+                <path d="M180 300 v96" stroke="#f9cdae" stroke-width="36" stroke-linecap="round" fill="none"/>
+                <ellipse class="foot" cx="130" cy="406" rx="26" ry="14" fill="#f6a487"/>
+                <ellipse class="foot" cx="190" cy="406" rx="26" ry="14" fill="#f6a487"/>
+                <ellipse cx="116" cy="410" rx="5" ry="4" fill="#ffd0bc" opacity=".7"/>
+                <ellipse cx="204" cy="410" rx="5" ry="4" fill="#ffd0bc" opacity=".7"/>
+              </g>
+              <g class="strain" opacity="0" stroke="#ff9f7e" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M98 392 l-13 8"/><path d="M96 410 l-15 3"/>
+                <path d="M222 392 l13 8"/><path d="M224 410 l15 3"/>
+              </g>
+              <g class="spark" opacity="0">
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(104.5,346.5)" fill="#ffcf6e"/>
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(216.5,346.5)" fill="#ffb39a"/>
+              </g>
+            </g>
+
+            <!-- 양손·팔 -->
+            <g class="zone-art" data-zone="arms">
+              <g id="armGroup">
+                <path d="M112 188 Q86 228 78 264" stroke="url(#gSkin)" stroke-width="29" stroke-linecap="round" fill="none"/>
+                <path d="M208 188 Q234 228 242 264" stroke="url(#gSkin)" stroke-width="29" stroke-linecap="round" fill="none"/>
+                <g class="hand">
+                  <circle cx="76" cy="270" r="18" fill="url(#gSkin)"/>
+                  <g class="fingers" opacity="0" stroke="#efb992" stroke-width="3" stroke-linecap="round" fill="none">
+                    <path d="M68 280 l-4 9"/><path d="M76 283 l0 10"/><path d="M84 280 l4 9"/>
+                  </g>
+                </g>
+                <g class="hand">
+                  <circle cx="244" cy="270" r="18" fill="url(#gSkin)"/>
+                  <g class="fingers" opacity="0" stroke="#efb992" stroke-width="3" stroke-linecap="round" fill="none">
+                    <path d="M236 280 l-4 9"/><path d="M244 283 l0 10"/><path d="M252 280 l4 9"/>
+                  </g>
+                </g>
+              </g>
+              <g class="strain" opacity="0" stroke="#ff9f7e" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M52 258 l-11 -6"/><path d="M54 274 l-12 2"/>
+                <path d="M268 258 l11 -6"/><path d="M266 274 l12 2"/>
+              </g>
+              <g class="spark" opacity="0">
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(46.5,294.5)" fill="#ffcf6e"/>
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(274.5,294.5)" fill="#ffb39a"/>
+              </g>
+            </g>
+
+            <!-- 가슴·배 -->
+            <g class="zone-art" data-zone="belly">
+              <rect x="110" y="266" width="100" height="56" rx="22" fill="#8e79c9"/>
+              <path d="M160 306 v10" stroke="#7a66b5" stroke-width="3" stroke-linecap="round"/>
+              <rect class="torso" x="98" y="164" width="124" height="146" rx="52" fill="url(#gShirt)"/>
+              <ellipse class="belly" cx="160" cy="240" rx="43" ry="41" fill="url(#gBelly)" opacity=".95"/>
+              <circle class="breath-ring" cx="160" cy="240" r="52" fill="none" stroke="#ffb98a" stroke-width="3" opacity="0"/>
+              <g class="strain" opacity="0" stroke="#ff9f7e" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M92 216 l-12 -4"/><path d="M92 252 l-13 0"/><path d="M92 286 l-12 5"/>
+                <path d="M228 216 l12 -4"/><path d="M228 252 l13 0"/><path d="M228 286 l12 5"/>
+              </g>
+              <g class="spark" opacity="0">
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(226.5,204.5)" fill="#ffcf6e"/>
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(94.5,266.5)" fill="#ffb39a"/>
+              </g>
+            </g>
+
+            <!-- 목 -->
+            <rect x="146" y="130" width="28" height="38" rx="12" fill="#f2bb99"/>
+
+            <!-- 어깨·목 -->
+            <g class="zone-art" data-zone="shoulders">
+              <path d="M146 166 q14 13 28 0" stroke="#8e79c9" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M118 178 q12 -9 26 -5" stroke="#c8b6f2" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M202 178 q-12 -9 -26 -5" stroke="#c8b6f2" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <g class="strain" opacity="0" stroke="#ff9f7e" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M92 160 q-12 -12 -4 -24"/><path d="M84 176 q-14 -6 -12 -16"/>
+                <path d="M228 160 q12 -12 4 -24"/><path d="M236 176 q14 -6 12 -16"/>
+              </g>
+              <g class="spark" opacity="0">
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(66.5,148.5)" fill="#ffcf6e"/>
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(254.5,148.5)" fill="#ffb39a"/>
+              </g>
+            </g>
+
+            <!-- 머리·이마 -->
+            <g id="headGroup" class="zone-art" data-zone="head">
+              <circle cx="98" cy="56" r="17" fill="url(#gHair)"/>
+              <circle cx="222" cy="56" r="17" fill="url(#gHair)"/>
+              <circle cx="107" cy="69" r="5" fill="#ffb0a0"/>
+              <circle cx="213" cy="69" r="5" fill="#ffb0a0"/>
+              <circle cx="103" cy="104" r="11" fill="#f6c2a1"/>
+              <circle cx="217" cy="104" r="11" fill="#f6c2a1"/>
+              <ellipse cx="160" cy="100" rx="57" ry="55" fill="url(#gSkin)"/>
+              <path d="M103 96 C103 46 120 26 160 26 C200 26 217 46 217 96 C212 66 200 56 160 56 C120 56 108 66 103 96 Z" fill="url(#gHair)"/>
+              <g class="wrinkles" opacity="0" stroke="#d99a7a" stroke-width="3" stroke-linecap="round" fill="none">
+                <path d="M152 74 l0 12"/><path d="M160 71 l0 14"/><path d="M168 74 l0 12"/>
+                <path d="M127 80 l15 7"/><path d="M193 80 l-15 7"/>
+              </g>
+              <g class="eyes-open">
+                <ellipse cx="139" cy="102" rx="10" ry="11.5" fill="#fff"/>
+                <ellipse cx="181" cy="102" rx="10" ry="11.5" fill="#fff"/>
+                <circle cx="140" cy="103" r="5.4" fill="#3d3054"/>
+                <circle cx="182" cy="103" r="5.4" fill="#3d3054"/>
+                <circle cx="141.6" cy="100.4" r="1.9" fill="#fff"/>
+                <circle cx="183.6" cy="100.4" r="1.9" fill="#fff"/>
+              </g>
+              <g class="eyes-closed" opacity="0" stroke="#5a4438" stroke-width="3.4" stroke-linecap="round" fill="none">
+                <path d="M129 104 q10 7 20 0"/><path d="M171 104 q10 7 20 0"/>
+              </g>
+              <ellipse class="blush" cx="119" cy="122" rx="11" ry="7" fill="#ffb0a0" opacity=".45"/>
+              <ellipse class="blush" cx="201" cy="122" rx="11" ry="7" fill="#ffb0a0" opacity=".45"/>
+              <path class="mouth-smile" d="M146 126 q14 14 28 0" stroke="#c9715f" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+              <path class="mouth-tight" opacity="0" d="M147 130 q13 -5 26 0" stroke="#c9715f" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+              <g class="strain" opacity="0" stroke="#ff9f7e" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M228 58 l12 -12"/><path d="M234 76 l14 -4"/>
+                <path d="M92 58 l-12 -12"/><path d="M86 76 l-14 -4"/>
+              </g>
+              <g class="spark" opacity="0">
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(232.5,60.5)" fill="#ffcf6e"/>
+                <path d="M0 -7.5 L1.9 -1.9 L7.5 0 L1.9 1.9 L0 7.5 L-1.9 1.9 L-7.5 0 L-1.9 -1.9 Z" transform="translate(86.5,120.5)" fill="#ffb39a"/>
+              </g>
+            </g>
+
+          </g>
+        </g>
+
+        <g id="hits">
+          <g data-hit="belly"><rect x="104" y="192" width="112" height="104" rx="32" fill="transparent"/></g>
+          <g data-hit="legs"><rect x="112" y="296" width="96" height="118" rx="30" fill="transparent"/></g>
+          <g data-hit="arms">
+            <path d="M112 192 Q86 230 78 264" stroke="rgba(0,0,0,0)" stroke-width="38" fill="none" stroke-linecap="round"/>
+            <path d="M208 192 Q234 230 242 264" stroke="rgba(0,0,0,0)" stroke-width="38" fill="none" stroke-linecap="round"/>
+          </g>
+          <g data-hit="shoulders"><rect x="88" y="158" width="144" height="36" rx="18" fill="transparent"/></g>
+          <g data-hit="head"><circle cx="160" cy="96" r="64" fill="transparent"/></g>
+        </g>
+      </svg>
+      <div class="char-tip" aria-hidden="true">몸을 콕 눌러도 그 부위로 이동해요</div>
+    </section>
+
+    <section class="panel" id="panel" data-phase="idle">
+      <div class="panel-head">
+        <span class="zone-chip"><span id="zoneEmoji">🧠</span><span id="zoneName">머리·이마</span></span>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+      <h2 class="zone-title" id="zoneTitle">이마에 힘을 꽉!</h2>
+      <p class="guide" id="guideText">이마를 찡그리고 눈을 꼭 감아 볼 거예요. 준비되면 아래 버튼을 눌러요!</p>
+
+      <div class="action" id="action">
+        <button class="bigbtn" id="mainBtn" type="button">
+          <span class="bb-emoji" id="bbEmoji">👆</span>
+          <span class="bb-main"><b id="bbTitle">탭해서 시작!</b><small id="bbSub">3초 꽉 · 4초 툭</small></span>
+          <span class="bb-count" id="bbCount"></span>
+        </button>
+        <div class="phasebar"><i id="bar"></i></div>
+      </div>
+
+      <div class="checkin hidden" id="checkin">
+        <p class="checkin-q" id="checkinQ">지금 이 부위 느낌이 어때요?</p>
+        <div class="chips" id="chips">
+          <button class="chip" type="button" data-feel="딱딱해요" aria-pressed="false"><span class="c-emoji">🪨</span>딱딱해요</button>
+          <button class="chip" type="button" data-feel="말랑해요" aria-pressed="false"><span class="c-emoji">☁️</span>말랑해요</button>
+          <button class="chip" type="button" data-feel="따뜻해요" aria-pressed="false"><span class="c-emoji">✨</span>따뜻해요</button>
+        </div>
+        <button class="nextbtn hidden" id="nextBtn" type="button">다음 부위로 →</button>
+      </div>
+    </section>
+
+    <div class="overlay" id="intro">
+      <div class="card">
+        <div class="hero"><span>🧘</span></div>
+        <h1 class="card-title">내 몸 스캔 탐험</h1>
+        <p class="card-sub">몸 다섯 곳에 힘을 <b>꽉</b> 줬다가 <b>툭</b> 풀어 보며,<br>내 몸의 느낌을 알아차려요.</p>
+        <div class="mini-zones">
+          <span>🧠 머리</span><span>🙆 어깨</span><span>🎈 배</span><span>✊ 손</span><span>🦶 발</span>
+        </div>
+        <button class="startbtn" id="startBtn" type="button">탐험 시작! 🚀</button>
+        <p class="card-note">약 1분 30초 · 소리를 켜면 더 좋아요 🔊</p>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="done">
+      <div class="card done-card">
+        <div class="medal"><div class="medal-ring"><span>🏅</span></div></div>
+        <h1 class="card-title">몸 전체 탐험 완료!</h1>
+        <p class="done-msg">몸이 편안해지면 마음도 저절로 잔잔해져요!</p>
+        <div class="summary" id="summary"></div>
+        <div class="done-btns">
+          <button class="startbtn" id="replayBtn" type="button">한 번 더 🌀</button>
+          <a class="ghostbtn" href="./index.html">🏠 처음으로</a>
+        </div>
+        <p class="card-note">오늘도 내 몸의 목소리를 잘 들어줬어요. 마음근력 +1 💜</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ZONES = [
+    {
+      id: 'head', num: 1, emoji: '🧠', name: '머리·이마', color: '#c9b6f5',
+      title: '이마에 힘을 꽉!',
+      intro: '이마를 찡그리고 눈을 꼭 감아 볼 거예요. 준비되면 아래 버튼을 눌러요!',
+      tight: '이마에 힘을 꽉! 눈을 꼭 감아요.',
+      release: '툭! 이마를 쫙 펴고 눈을 스르륵 떠요.',
+      cheer: '손바닥으로 이마를 살짝 만져 보세요.',
+      tightSec: 3, releaseSec: 4
+    },
+    {
+      id: 'shoulders', num: 2, emoji: '🙆', name: '어깨·목', color: '#ffc9ab',
+      title: '어깨를 귀까지 으쓱!',
+      intro: '어깨를 귀 쪽으로 으쓱 올렸다가, 툭 하고 아래로 떨어뜨려요.',
+      tight: '어깨를 귀까지 으쓱! 올려요.',
+      release: '툭! 어깨를 아래로 쭉 떨어뜨려요.',
+      cheer: '어깨를 살짝 굴려 보세요.',
+      tightSec: 3, releaseSec: 4
+    },
+    {
+      id: 'belly', num: 3, emoji: '🎈', name: '가슴·배', color: '#ffdca4',
+      title: '배가 풍선처럼 빵빵!',
+      intro: '코로 숨을 들이마시며 배를 풍선처럼 빵빵하게, 그리고 후~ 길게 내쉬어요.',
+      tight: '코로 숨을 크게! 배를 빵빵하게 불러요.',
+      release: '후~ 길게 내쉬며 배를 쏙 집어넣어요.',
+      cheer: '한 번 더 천천히 숨을 쉬어 보세요.',
+      tightSec: 3, releaseSec: 4
+    },
+    {
+      id: 'arms', num: 4, emoji: '✊', name: '양손·팔', color: '#a8e6d2',
+      title: '주먹을 꼭 쥐었다 쫙!',
+      intro: '두 손을 주먹으로 꼭 쥐었다가, 손가락을 활짝 펴 볼 거예요.',
+      tight: '주먹을 꽉 쥐고 팔에도 힘을 줘요.',
+      release: '쫙! 손가락을 활짝 펴고 팔 힘을 빼요.',
+      cheer: '손가락을 하나씩 움직여 보세요.',
+      tightSec: 3, releaseSec: 4
+    },
+    {
+      id: 'legs', num: 5, emoji: '🦶', name: '다리·발바닥', color: '#b8d2ff',
+      title: '발바닥으로 바닥을 꾹!',
+      intro: '발바닥으로 바닥을 꾹 눌렀다가, 다리 힘을 쭉 빼 볼 거예요.',
+      tight: '발바닥으로 바닥을 꾹! 다리에 힘을 줘요.',
+      release: '툭! 다리 힘을 쭉 빼고 축 늘어져요.',
+      cheer: '발가락을 꼼지락 움직여 보세요.',
+      tightSec: 3, releaseSec: 4
+    }
+  ];
+
+  var FEEL_EMOJI = { '딱딱해요': '🪨', '말랑해요': '☁️', '따뜻해요': '✨' };
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var kid = $('#kid');
+  var stage = $('#stage');
+  var panel = $('#panel');
+  var stepNow = $('#stepNow');
+  var soundBtn = $('#soundBtn');
+  var zoneEmoji = $('#zoneEmoji');
+  var zoneName = $('#zoneName');
+  var dots = $('#dots');
+  var zoneTitle = $('#zoneTitle');
+  var guideText = $('#guideText');
+  var action = $('#action');
+  var mainBtn = $('#mainBtn');
+  var bbEmoji = $('#bbEmoji');
+  var bbTitle = $('#bbTitle');
+  var bbSub = $('#bbSub');
+  var bbCount = $('#bbCount');
+  var bar = $('#bar');
+  var checkin = $('#checkin');
+  var checkinQ = $('#checkinQ');
+  var chips = $('#chips');
+  var nextBtn = $('#nextBtn');
+  var intro = $('#intro');
+  var doneEl = $('#done');
+  var summaryEl = $('#summary');
+
+  var idx = 0;
+  var phase = 'idle';          // idle | tight | release | check | done
+  var doneZones = [];
+  var feelings = {};
+  var tickId = null;
+  var soundOn = true;
+  var actx = null;
+  var masterGain = null;
+
+  /* ---------------- 소리 ---------------- */
+  try {
+    var saved = window.localStorage.getItem('bodyscan.sound.v1');
+    if (saved === 'off') soundOn = false;
+  } catch (e) { /* 저장소를 쓸 수 없어도 괜찮아요 */ }
+
+  function audioInit() {
+    if (!soundOn) return;
+    try {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+        masterGain = actx.createGain();
+        masterGain.gain.value = 0.55;
+        masterGain.connect(actx.destination);
+      }
+      if (actx.state === 'suspended') { actx.resume(); }
+    } catch (e) { actx = null; masterGain = null; }
+  }
+
+  function tone(freq, dur, opt) {
+    if (!soundOn || !actx || !masterGain) return;
+    opt = opt || {};
+    var type = opt.type || 'sine';
+    var vol = opt.vol === undefined ? 0.16 : opt.vol;
+    var delay = opt.delay || 0;
+    var to = opt.to || null;
+    var t0 = actx.currentTime + delay;
+    try {
+      var osc = actx.createOscillator();
+      var g = actx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.06);
+    } catch (e) { /* 무음이어도 진행 */ }
+  }
+
+  var SFX = {
+    tap: function () { tone(740, 0.12, { vol: 0.09 }); },
+    start: function () {
+      tone(523.25, 0.34, { vol: 0.14 });
+      tone(783.99, 0.44, { vol: 0.09, delay: 0.09 });
+    },
+    tick: function () { tone(880, 0.1, { type: 'triangle', vol: 0.05 }); },
+    release: function () {
+      tone(659.25, 0.5, { vol: 0.13, to: 329.63 });
+      tone(196, 0.6, { vol: 0.07, delay: 0.1 });
+    },
+    pick: function () {
+      tone(987.77, 0.16, { vol: 0.1 });
+      tone(1318.51, 0.24, { vol: 0.07, delay: 0.07 });
+    },
+    next: function () { tone(587.33, 0.2, { vol: 0.1 }); },
+    finish: function () {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        tone(f, 0.5, { vol: 0.12, delay: i * 0.13 });
+      });
+    }
+  };
+
+  function renderSoundBtn() {
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
+    soundBtn.classList.toggle('off', !soundOn);
+  }
+
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { window.localStorage.setItem('bodyscan.sound.v1', soundOn ? 'on' : 'off'); } catch (e) {}
+    renderSoundBtn();
+    if (soundOn) { audioInit(); SFX.pick(); }
+  });
+
+  document.addEventListener('pointerdown', function () { audioInit(); }, { once: true });
+
+  /* ---------------- 타이머 ---------------- */
+  function clearTicker() {
+    if (tickId !== null) { window.clearInterval(tickId); tickId = null; }
+  }
+
+  function runTimer(sec, onDone) {
+    clearTicker();
+    var total = sec * 1000;
+    var start = window.performance.now();
+    var last = null;
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    window.requestAnimationFrame(function () {
+      bar.style.transition = 'width ' + total + 'ms linear';
+      bar.style.width = '100%';
+    });
+    tickId = window.setInterval(function () {
+      var t = window.performance.now() - start;
+      var remain = Math.max(0, total - t);
+      var n = Math.ceil(remain / 1000);
+      if (n !== last) {
+        last = n;
+        bbCount.textContent = n > 0 ? String(n) : '';
+        if (n > 0) SFX.tick();
+      }
+      if (remain <= 0) {
+        clearTicker();
+        bbCount.textContent = '';
+        onDone();
+      }
+    }, 50);
+  }
+
+  /* ---------------- 화면 그리기 ---------------- */
+  function currentZone() { return ZONES[idx]; }
+
+  function renderDots() {
+    var html = '';
+    for (var i = 0; i < ZONES.length; i++) {
+      var z = ZONES[i];
+      var isDone = doneZones.indexOf(z.id) > -1;
+      var isCur = i === idx;
+      html += '<span class="dot' + (isDone ? ' done' : '') + (isCur ? ' cur' : '') + '"></span>';
+    }
+    dots.innerHTML = html;
+  }
+
+  function resetChips() {
+    var list = chips.querySelectorAll('.chip');
+    for (var i = 0; i < list.length; i++) {
+      var feel = feelings[currentZone().id];
+      list[i].setAttribute('aria-pressed', String(!!feel && list[i].getAttribute('data-feel') === feel));
+    }
+  }
+
+  function setPhase(p) {
+    phase = p;
+    panel.setAttribute('data-phase', p);
+    kid.classList.toggle('is-tight', p === 'tight');
+    kid.classList.toggle('is-release', p === 'release');
+    var z = currentZone();
+
+    if (p === 'idle') {
+      mainBtn.disabled = false;
+      bbEmoji.textContent = '👆';
+      bbTitle.textContent = '탭해서 시작!';
+      bbSub.textContent = z.tightSec + '초 꽉 · ' + z.releaseSec + '초 툭';
+      bbCount.textContent = '';
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      guideText.textContent = z.intro;
+      action.classList.remove('hidden');
+      checkin.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+    } else if (p === 'tight') {
+      mainBtn.disabled = true;
+      bbEmoji.textContent = '✊';
+      bbTitle.textContent = '힘 꽉!';
+      bbSub.textContent = z.tightSec + '초 동안 꾹 버텨요';
+      guideText.textContent = z.tight;
+    } else if (p === 'release') {
+      mainBtn.disabled = true;
+      bbEmoji.textContent = '🫧';
+      bbTitle.textContent = '힘 툭!';
+      bbSub.textContent = z.releaseSec + '초 동안 푹~ 풀어요';
+      guideText.textContent = z.release;
+    } else if (p === 'check') {
+      mainBtn.disabled = true;
+      bbCount.textContent = '';
+      bar.style.width = '0%';
+      action.classList.add('hidden');
+      checkin.classList.remove('hidden');
+      guideText.textContent = z.cheer;
+      checkinQ.textContent = '지금 이 부위 느낌이 어때요?';
+      resetChips();
+      nextBtn.classList.add('hidden');
+    } else if (p === 'done') {
+      mainBtn.disabled = true;
+    }
+  }
+
+  function renderZone() {
+    clearTicker();
+    var z = currentZone();
+    kid.setAttribute('data-active', z.id);
+    stage.setAttribute('data-zone', z.id);
+    zoneEmoji.textContent = z.emoji;
+    zoneName.textContent = z.name;
+    zoneTitle.textContent = z.title;
+    stepNow.textContent = String(idx + 1);
+    renderDots();
+    setPhase('idle');
+  }
+
+  /* ---------------- 진행 ---------------- */
+  function startActivity() {
+    if (phase !== 'idle') return;
+    audioInit();
+    var z = currentZone();
+    setPhase('tight');
+    SFX.start();
+    runTimer(z.tightSec, function () {
+      setPhase('release');
+      SFX.release();
+      runTimer(z.releaseSec, function () {
+        setPhase('check');
+        SFX.pick();
+      });
+    });
+  }
+
+  function nextUndone() {
+    for (var k = 1; k <= ZONES.length; k++) {
+      var j = (idx + k) % ZONES.length;
+      if (doneZones.indexOf(ZONES[j].id) < 0) return j;
+    }
+    return -1;
+  }
+
+  function advance() {
+    var n = nextUndone();
+    if (n < 0) { showDone(); return; }
+    idx = n;
+    SFX.next();
+    renderZone();
+  }
+
+  function showDone() {
+    clearTicker();
+    phase = 'done';
+    kid.classList.remove('is-tight', 'is-release');
+    panel.setAttribute('data-phase', 'idle');
+    var html = '';
+    for (var i = 0; i < ZONES.length; i++) {
+      var z = ZONES[i];
+      var feel = feelings[z.id] || '말랑해요';
+      html += '<div class="sum-row" style="box-shadow:inset 5px 0 0 ' + z.color + '">' +
+        '<span class="sum-emoji">' + z.emoji + '</span>' +
+        '<span class="sum-name">' + z.name + '</span>' +
+        '<span class="sum-feel">' + (FEEL_EMOJI[feel] || '') + ' ' + feel + '</span>' +
+        '</div>';
+    }
+    summaryEl.innerHTML = html;
+    doneEl.classList.remove('hidden');
+    SFX.finish();
+    confetti();
+  }
+
+  function confetti() {
+    var emojis = ['✨', '🌟', '💫', '🌈', '💜', '🧡', '🍀', '🎉'];
+    for (var i = 0; i < 18; i++) {
+      var s = document.createElement('span');
+      s.className = 'confetti';
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = (8 + Math.random() * 84) + '%';
+      s.style.animationDelay = (Math.random() * 0.7) + 's';
+      s.style.fontSize = (13 + Math.random() * 16) + 'px';
+      doneEl.appendChild(s);
+      (function (node) {
+        window.setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3800);
+      })(s);
+    }
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  mainBtn.addEventListener('click', function () {
+    audioInit();
+    if (phase === 'idle') startActivity();
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (phase !== 'check') return;
+    advance();
+  });
+
+  chips.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.chip') : null;
+    if (!btn || phase !== 'check') return;
+    var feel = btn.getAttribute('data-feel');
+    var z = currentZone();
+    feelings[z.id] = feel;
+    var list = chips.querySelectorAll('.chip');
+    for (var i = 0; i < list.length; i++) {
+      list[i].setAttribute('aria-pressed', String(list[i] === btn));
+    }
+    if (doneZones.indexOf(z.id) < 0) doneZones.push(z.id);
+    renderDots();
+    SFX.pick();
+    var left = nextUndone();
+    nextBtn.textContent = left < 0 ? '탐험 마치기 🏅' : '다음 부위로 →';
+    nextBtn.classList.remove('hidden');
+  });
+
+  kid.addEventListener('click', function (ev) {
+    var hit = ev.target.closest ? ev.target.closest('[data-hit]') : null;
+    if (!hit) return;
+    if (phase === 'tight' || phase === 'release') return;
+    var id = hit.getAttribute('data-hit');
+    var target = -1;
+    for (var i = 0; i < ZONES.length; i++) {
+      if (ZONES[i].id === id) { target = i; break; }
+    }
+    if (target < 0) return;
+    if (target === idx) {
+      if (phase === 'idle') { audioInit(); startActivity(); }
+      return;
+    }
+    idx = target;
+    audioInit();
+    SFX.tap();
+    renderZone();
+  });
+
+  var startBtn = $('#startBtn');
+  startBtn.addEventListener('click', function () {
+    audioInit();
+    SFX.start();
+    idx = 0;
+    doneZones = [];
+    feelings = {};
+    intro.classList.add('hidden');
+    document.body.classList.remove('intro-open');
+    renderZone();
+  });
+
+  var replayBtn = $('#replayBtn');
+  replayBtn.addEventListener('click', function () {
+    audioInit();
+    doneEl.classList.add('hidden');
+    idx = 0;
+    doneZones = [];
+    feelings = {};
+    SFX.next();
+    renderZone();
+  });
+
+  /* ---------------- 시작 상태 ---------------- */
+  renderSoundBtn();
+  renderZone();
+})();
+</script>
+</body>
+</html>
