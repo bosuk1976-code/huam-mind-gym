@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbf6ea">
-<meta name="description" content="후암초등학교 교실에서 1~2분, 싱잉볼 소리와 함께하는 마음근력 루틴 — 아침 4가지 · 쉬는 시간 3가지 · 시험 전 2가지 · 하교 전 2가지">
+<meta name="description" content="후암초등학교 교실에서 1~2분, 싱잉볼 소리와 함께하는 마음근력 루틴 — 아침 4가지 · 쉬는 시간 3가지 · 급식 전 2가지 · 시험 전 2가지 · 하교 전 2가지">
 <title>교실 마음근력 루틴 · 마음근력 놀이터</title>
 <style>
   /* ===================== 기본 ===================== */
@@ -928,7 +928,7 @@
       <div class="hero">
         <div class="badge">🌿 후암초등학교 · 내면소통 마음근력</div>
         <h1>🔔 교실 마음근력 루틴</h1>
-        <p class="lede">수업 전 1~2분, 싱잉볼 소리와 함께 몸과 마음을 가라앉혀요. 아침 네 가지, 상황별 일곱 가지 중 그날 반에 맞는 루틴을 골라 주세요.</p>
+        <p class="lede">수업 전 1~2분, 싱잉볼 소리와 함께 몸과 마음을 가라앉혀요. 아침 네 가지, 상황별 아홉 가지 중 그날 반에 맞는 루틴을 골라 주세요.</p>
         <div class="hero-actions">
           <button class="pill-btn preview-btn" id="previewBtn" type="button">🔔 싱잉볼 미리듣기</button>
           <button class="pill-btn random-btn" id="randomBtn" type="button">
@@ -1024,7 +1024,7 @@
   'use strict';
 
   /* =========================================================
-     1. 루틴 데이터 — 아침 4 · 쉬는 시간 3 · 시험 전 2 · 하교 전 2
+     1. 루틴 데이터 — 아침 4 · 쉬는 시간 3 · 급식 전 2 · 시험 전 2 · 하교 전 2
      ========================================================= */
   var ROUTINES = [
     /* ---------------- 아침 ---------------- */
@@ -1178,6 +1178,50 @@
       ]
     },
 
+    /* ---------------- 급식 전 ---------------- */
+    {
+      id: 'lunch-start',
+      group: 'lunch',
+      emoji: '🍽️',
+      name: '급식 전 ① 급식실 출발 1분 루틴',
+      tag: '배식 줄 서기 전, 들뜬 마음을 가라앉히고 급식실 약속을 해요',
+      accent: '#3f7d78',
+      tint: '#e2f0ee',
+      script: '“밥 먹으러 가는 마음은 신나지요. 자리에 앉아 숨을 세 번 고르고, 작은 목소리로 맛있게 먹는 약속을 마음속으로 한 뒤 조용히 줄을 서 봅시다.”',
+      steps: [
+        { short: '숨고르기', title: '바르게 앉아 깊게 세 번 숨 쉬기',
+          desc: '자리에 바르게 앉아 두 손을 배 위에 올리고, 깊게 세 번 숨 쉬며 들뜬 기분을 내려놓아요.',
+          cue: '두 손은 배 위에 — 들뜬 마음은 내려놓기', w: 1.4, breath: { in: 4, out: 6, count: 3 } },
+        { short: '약속', title: '급식실 약속을 마음속으로',
+          desc: '속으로 “오늘은 작은 목소리로, 내 몸에 고마운 밥 맛있게 먹기!”라고 약속해요.',
+          cue: '작은 목소리 — 맛있게 — 고맙게', w: 1 },
+        { short: '줄서기', title: '싱잉볼 소리와 함께 줄 서기',
+          desc: '싱잉볼 소리가 울리면 의자를 조용히 넣고, 차례대로 줄을 서요.',
+          cue: '의자 조용히 — 차례대로', w: 0.9, bell: 'listen' }
+      ]
+    },
+    {
+      id: 'lunch-gratitude',
+      group: 'lunch',
+      emoji: '🍚',
+      name: '급식 전 ② 맛있는 밥 고마움 루틴',
+      tag: '식사 감사와 차분한 이동으로 급식실을 향해요',
+      accent: '#3f7d78',
+      tint: '#e2f0ee',
+      script: '“오늘 급식은 누가, 어떤 손길로 준비했을까요? 손 씻고 앉아 눈을 감고 떠올려 본 뒤, 4초 들이마시고 6초 내쉬며 마음을 차분하게 만들어 조용히 출발합시다.”',
+      steps: [
+        { short: '감사', title: '밥 준비해 주신 분들 떠올리기',
+          desc: '손을 씻고 앉아 눈을 감고, 오늘 급식을 준비해 주신 분들을 떠올려요.',
+          cue: '누가 이 밥을 준비했을까요?', w: 1 },
+        { short: '호흡', title: '4초 들이마시고 6초 내쉬기',
+          desc: '4초 들이마시고 6초 길게 내쉬며 차분한 마음을 만들어요.',
+          cue: '들이마시기 4초 — 내쉬기 6초', w: 1.4, breath: { in: 4, out: 6 } },
+        { short: '출발', title: '“잘 먹겠습니다!” 미소로 출발',
+          desc: '“잘 먹겠습니다!”라고 미소 지으며 조용히 급식실로 출발해요.',
+          cue: '잘 먹겠습니다 — 방긋', w: 0.9, bell: 'soft' }
+      ]
+    },
+
     /* ---------------- 시험·발표 전 ---------------- */
     {
       id: 'exam-hands',
@@ -1271,6 +1315,7 @@
   var SECTIONS = [
     { id: 'morning', emoji: '🌅', title: '아침 시작 루틴', sub: '하루를 여는 네 가지 방법 — 오늘 반에 맞는 걸 골라요.' },
     { id: 'break',   emoji: '🔔', title: '쉬는 시간 진정 루틴', sub: '시끌벅적한 교실을 가라앉히고 수업으로 전환해요.' },
+    { id: 'lunch',   emoji: '🍽️', title: '급식 전 루틴', sub: '밥 먹으러 내려가기 전 1~2분, 들뜬 마음을 가라앉히고 조용히 줄을 서요.' },
     { id: 'exam',    emoji: '💪', title: '시험·발표 전 루틴', sub: '긴장을 풀고 나에게 다정한 한마디를 건네요.' },
     { id: 'home',    emoji: '🌙', title: '하교 전 감사 루틴', sub: '하루를 마무리하며 고마운 마음을 담아요.' }
   ];
@@ -1286,12 +1331,35 @@
   } catch (e) { prefs = {}; }
 
   var soundOn = prefs.sound !== false;
-  var DUR = (prefs.dur && prefs.dur.length === ROUTINES.length) ? prefs.dur.slice() : [];
-  if (!DUR.length) { for (var di = 0; di < ROUTINES.length; di++) DUR.push(1); }
+
+  /* 길이는 루틴 id별로 기억해요. (예전 버전은 순서대로 담은 배열이어서 그 순서로 옮겨 담습니다) */
+  var LEGACY_DUR_ORDER = [
+    'morning-bell', 'morning-stretch', 'morning-cloud', 'morning-pledge',
+    'break-shoulder', 'break-turtle', 'break-signal',
+    'exam-hands', 'exam-cloud', 'home-pat', 'home-mailbox'
+  ];
+  var DUR = {};
+  (function loadDur() {
+    var saved = prefs.dur;
+    if (Object.prototype.toString.call(saved) === '[object Array]') {
+      for (var i = 0; i < LEGACY_DUR_ORDER.length && i < saved.length; i++) {
+        if (saved[i] === 2) DUR[LEGACY_DUR_ORDER[i]] = 2;
+      }
+    } else if (saved && typeof saved === 'object') {
+      for (var k in saved) {
+        if (Object.prototype.hasOwnProperty.call(saved, k) && saved[k] === 2) DUR[k] = 2;
+      }
+    }
+  })();
+
+  function durOf(i) {
+    var r = ROUTINES[i];
+    return (r && DUR[r.id] === 2) ? 2 : 1;
+  }
 
   function savePrefs() {
     try {
-      localStorage.setItem(PREF_KEY, JSON.stringify({ sound: soundOn, dur: DUR }));
+      localStorage.setItem(PREF_KEY, JSON.stringify({ sound: soundOn, dur: DUR, v: 2 }));
     } catch (e) { /* 저장이 안 되어도 동작에는 지장 없어요 */ }
   }
 
@@ -1488,7 +1556,7 @@
     var durHTML = '';
     for (var m = 1; m <= 2; m++) {
       durHTML += '<button type="button" data-min="' + m + '" aria-pressed="' +
-        (DUR[i] === m ? 'true' : 'false') + '">' + m + '분</button>';
+        (durOf(i) === m ? 'true' : 'false') + '">' + m + '분</button>';
     }
     return '' +
       '<article class="card" data-i="' + i + '" style="--accent:' + r.accent + ';--tint:' + r.tint + '">' +
@@ -1893,7 +1961,7 @@
     var durBtn = t.closest ? t.closest('.dur button') : null;
     if (durBtn) {
       var mins = parseInt(durBtn.getAttribute('data-min'), 10);
-      DUR[i] = mins;
+      DUR[ROUTINES[i].id] = mins;
       var sib = card.querySelectorAll('.dur button');
       for (var k = 0; k < sib.length; k++) {
         sib[k].setAttribute('aria-pressed', sib[k] === durBtn ? 'true' : 'false');
@@ -1903,7 +1971,7 @@
     }
 
     if (t.closest && t.closest('.start-btn')) {
-      startRoutine(i, DUR[i] || 1);
+      startRoutine(i, durOf(i));
     }
   });
 
@@ -1928,7 +1996,7 @@
     setTimeout(function () {
       els.randomBtn.classList.remove('spin');
       S.pendingRandom = 0;
-      startRoutine(pick, DUR[pick] || 1);
+      startRoutine(pick, durOf(pick));
     }, 560);
   });
 
@@ -1995,7 +2063,7 @@
 
   /* 테스트 · 점검용 (동작에는 영향 없음) */
   window.__hmg = {
-    version: '1.1',
+    version: '1.2',
     routines: ROUTINES,
     sections: SECTIONS,
     state: S,
