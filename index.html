@@ -292,6 +292,25 @@
     font-size: 0.88em;
     letter-spacing: 0.02em;
   }
+  .board-goal {
+    margin: 0 0 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.65);
+    border: 1.5px dashed #cfe4d9;
+    text-align: center;
+    font-weight: 800;
+    font-size: clamp(11px, 2.7vw, 13px);
+    color: #5b7a6c;
+    word-break: keep-all;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  .board-goal.done {
+    color: #8a5a1f;
+    background: linear-gradient(135deg, #fff4c9, #ffe6f1);
+    border-color: #ffc9dd;
+    border-style: solid;
+  }
   .stamp-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -412,6 +431,7 @@
           <span>오늘 찍은 도장</span>
           <small id="boardCount">0 / 4</small>
         </div>
+        <p class="board-goal" id="boardGoal">🎯 3개 이상 모으면 오늘 미션 성공!</p>
         <div class="stamp-grid">
           <a class="stamp" data-id="balloon" href="./balloon-breathing.html">
             <span class="stamp-emoji" aria-hidden="true">🫧</span>
@@ -434,7 +454,7 @@
             <span class="stamp-mark" aria-hidden="true">⭐</span>
           </a>
         </div>
-        <div class="garden-celebrate" id="gardenCelebrate" role="status" hidden>🎉 오늘 4가지 마음근력 도장을 모두 모았어요!</div>
+        <div class="garden-celebrate" id="gardenCelebrate" role="status" aria-live="polite" hidden>🎉 오늘의 마음근력 미션 성공! (3개 이상 모았어요!)</div>
       </div>
     </section>
 
@@ -492,6 +512,8 @@
 
   var KEY = 'huamMindGym.garden.v1';
   var IDS = ['balloon', 'bodyscan', 'stickers', 'routine'];
+  /* 오늘 미션 성공 기준: 4가지 중 3개 이상 */
+  var GOAL = 3;
   var LABELS = {
     balloon: '🫧 풍선 숨쉬기',
     bodyscan: '🧘 몸 스캔',
@@ -582,6 +604,7 @@
     bar: $('gardenBar'),
     hint: $('gardenHint'),
     boardCount: $('boardCount'),
+    boardGoal: $('boardGoal'),
     celebrate: $('gardenCelebrate'),
     reset: $('gardenReset'),
     stamps: {}
@@ -643,7 +666,20 @@
       el.setAttribute('aria-label', LABELS[id] + (on ? ' — 오늘 도장 완료, 한 번 더 하러 가기' : ' — 도장 찍으러 가기'));
     }
     els.boardCount.textContent = todayCount + ' / 4';
-    els.celebrate.hidden = todayCount < IDS.length;
+
+    /* 🎯 오늘 미션: 3개 이상 모이면 성공! */
+    var success = todayCount >= GOAL;
+    if (success) {
+      els.boardGoal.textContent = '✅ 오늘 미션 성공! 도장 ' + todayCount + '개를 모았어요';
+    } else {
+      els.boardGoal.textContent = '🎯 3개 이상 모으면 오늘 미션 성공! (' + (GOAL - todayCount) + '개 더 모아요)';
+    }
+    els.boardGoal.classList.toggle('done', success);
+
+    els.celebrate.hidden = !success;
+    els.celebrate.textContent = (todayCount >= IDS.length)
+      ? '🏆 와! 오늘 4가지 마음근력을 모두 모았어요!'
+      : '🎉 오늘의 마음근력 미션 성공! (3개 이상 모았어요!)';
   }
 
   els.reset.addEventListener('click', function () {
