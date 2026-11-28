@@ -406,6 +406,50 @@
     color: #48564c;
   }
 
+  /* 🔊 대본 읽어주기 */
+  .script-read{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    margin-top: 9px;
+    padding: 7px 15px;
+    border: 1.5px solid rgba(95,138,114,.48);
+    border-radius: 999px;
+    background: rgba(255,253,247,.95);
+    color: var(--accent);
+    font-size: clamp(12px, 1.45vmin, 14.5px);
+    font-weight: 800;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease, color .2s ease,
+                box-shadow .2s ease, border-color .2s ease;
+  }
+  .script-read:hover { background: #fff; }
+  .script-read:active { transform: scale(.96); }
+  .script-read .rw{ font-size: 1.05em; line-height: 1; }
+  .script-read[aria-pressed="true"]{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(72,86,72,.20);
+  }
+  .script-read[aria-pressed="true"] .rw{ animation: readDot 1.3s ease-in-out infinite; }
+  @keyframes readDot { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .script-read.na{ opacity: .55; }
+
+  .script-note{
+    margin: 8px 0 0;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: rgba(201,162,74,.13);
+    color: #876726;
+    font-size: clamp(11.5px, 1.35vmin, 13.5px);
+    line-height: 1.5;
+    font-weight: 700;
+  }
+  .script-note[hidden] { display: none; }
+
   .card-foot{
     margin-top: auto;
     display: flex;
@@ -897,7 +941,8 @@
 
   /* ===================== 모션 최소화 ===================== */
   @media (prefers-reduced-motion: reduce) {
-    .blob, .halo, .listen.run .listen-rings i, .random-btn.spin .dice { animation: none !important; }
+    .blob, .halo, .listen.run .listen-rings i, .random-btn.spin .dice,
+    .script-read[aria-pressed="true"] .rw { animation: none !important; }
     .screen.active, .instruction.pop > * { animation: none !important; }
   }
 
@@ -1667,6 +1712,247 @@
   }
 
   /* =========================================================
+     3-B. 대본 읽어주기 (Web Speech API)
+     · 교사가 자리에 없을 때도 「선생님 한 줄 대본」을 소리로 들려줘요.
+     · Chrome은 한 문장이 15초를 넘으면 중간에 끊기기 때문에 문장 단위로 나눠 말해요.
+     ========================================================= */
+  var SPEECH_RATE = 0.91;
+
+  var speech = {
+    synth: null,
+    supported: false,
+    voice: null,
+    ri: -1,        /* 지금 읽고 있는 루틴 번호 (-1이면 안 읽는 중) */
+    chunks: [],
+    current: null,
+    token: 0,      /* 취소했을 때 늦게 도착하는 end/error를 무시하려고 */
+    timer: 0,
+    watch: 0       /* 소리가 안 끝나고 멈춰 버릴 때를 대비한 안전장치 */
+  };
+
+  (function initSpeech() {
+    try {
+      speech.synth = window.speechSynthesis || null;
+      speech.supported = !!(speech.synth &&
+                            typeof window.SpeechSynthesisUtterance === 'function' &&
+                            typeof speech.synth.speak === 'function' &&
+                            typeof speech.synth.cancel === 'function');
+    } catch (e) {
+      speech.synth = null;
+      speech.supported = false;
+    }
+    if (!speech.supported) return;
+
+    pickVoice();
+    try {
+      if (speech.synth.addEventListener) {
+        speech.synth.addEventListener('voiceschanged', pickVoice);
+      } else {
+        speech.synth.onvoiceschanged = pickVoice;
+      }
+    } catch (e) { /* 음성 목록 이벤트가 없어도 기본 음성으로 읽어요 */ }
+    /* Chrome은 음성 목록을 늦게 채우기도 해서 몇 번 더 확인해요 */
+    setTimeout(pickVoice, 400);
+    setTimeout(pickVoice, 1500);
+  })();
+
+  /* 한국어 음성 우선, 그중 기기에 들어 있는 음성을 먼저 (교실에서 오프라인도 동작) */
+  function pickVoice() {
+    if (!speech.supported) return;
+    var list = [];
+    try { list = speech.synth.getVoices() || []; } catch (e) { return; }
+    var local = null, any = null;
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (!v) continue;
+      var lang = String(v.lang || '').toLowerCase().replace(/_/g, '-');
+      if (lang.indexOf('ko') !== 0) continue;
+      if (!any) any = v;
+      if (v.localService && !local) local = v;
+    }
+    speech.voice = local || any || null;
+  }
+
+  /* “ ” 인용부호는 지우고, 문장 단위로 나누되 너무 긴 문장은 쉼표에서 한 번 더 나눠요.
+     (Chrome이 한 문장이 15초를 넘으면 중간에 끊는 경우가 있어서요) */
+  function scriptChunks(text) {
+    var t = String(text == null ? '' : text)
+              .replace(/[“”"']/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+    if (!t) return [];
+
+    var MAX = 70;
+    var parts = t.match(/[^.!?…]+[.!?…]*/g) || [t];
+    var out = [];
+
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i].trim();
+      if (!s) continue;
+
+      if (s.length <= MAX) { out.push(s); continue; }
+
+      var bits = s.split(/,\s*/);
+      var buf = '';
+      for (var k = 0; k < bits.length; k++) {
+        var bit = bits[k].trim();
+        if (!bit) continue;
+        if (buf && (buf.length + 1 + bit.length) > MAX) { out.push(buf + ','); buf = bit; }
+        else buf = buf ? buf + ' ' + bit : bit;
+      }
+      if (buf) out.push(buf);
+    }
+    return out;
+  }
+
+  function readButtons() { return document.querySelectorAll('.script-read'); }
+
+  function setNote(btn, msg) {
+    if (!btn || !btn.parentNode) return;
+    var box = btn.parentNode.querySelector('.script-note');
+    if (!box) return;
+    if (msg) { box.textContent = msg; box.hidden = false; }
+    else { box.textContent = ''; box.hidden = true; }
+  }
+
+  function syncReadButtons() {
+    var list = readButtons();
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      var on = (speech.ri >= 0 && parseInt(b.getAttribute('data-read'), 10) === speech.ri);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (!speech.supported) b.classList.add('na');
+      var rw = b.querySelector('.rw'), rl = b.querySelector('.rl');
+      if (rw) rw.textContent = on ? '⏹' : '🔊';
+      if (rl) rl.textContent = on ? '읽기 멈추기' : '대본 읽어주기';
+    }
+  }
+
+  function clearWatch() {
+    if (speech.watch) { clearTimeout(speech.watch); speech.watch = 0; }
+  }
+
+  function stopReading() {
+    clearWatch();
+    if (speech.timer) { clearTimeout(speech.timer); speech.timer = 0; }
+    speech.token++;
+    speech.ri = -1;
+    speech.chunks = [];
+    speech.current = null;
+    if (speech.supported) {
+      try { speech.synth.cancel(); } catch (e) { /* 이미 끝난 음성은 취소할 게 없어요 */ }
+    }
+    syncReadButtons();
+  }
+
+  function finishReading(msg) {
+    var btn = null;
+    if (speech.ri >= 0) {
+      var list = readButtons();
+      for (var i = 0; i < list.length; i++) {
+        if (parseInt(list[i].getAttribute('data-read'), 10) === speech.ri) { btn = list[i]; break; }
+      }
+    }
+    if (speech.timer) { clearTimeout(speech.timer); speech.timer = 0; }
+    clearWatch();
+    speech.token++;
+    speech.ri = -1;
+    speech.chunks = [];
+    speech.current = null;
+    syncReadButtons();
+    if (msg && btn) setNote(btn, msg);
+  }
+
+  function speakChunk(k) {
+    if (!speech.supported || speech.ri < 0) return;
+    if (k >= speech.chunks.length) { finishReading(); return; }
+
+    var u;
+    try { u = new SpeechSynthesisUtterance(speech.chunks[k]); }
+    catch (e) { finishReading('음성으로 읽지 못했어요. 화면의 대본을 직접 읽어 주세요.'); return; }
+
+    u.lang = 'ko-KR';
+    u.rate = SPEECH_RATE;
+    u.pitch = 1;
+    u.volume = 1;
+    if (speech.voice) { try { u.voice = speech.voice; } catch (e) {} }
+
+    var tok = speech.token;
+    u.onend = function () {
+      if (tok !== speech.token) return;      /* 취소된 읽기면 무시 */
+      clearWatch();
+      speakChunk(k + 1);
+    };
+    u.onerror = function (ev) {
+      if (tok !== speech.token) return;
+      clearWatch();
+      var err = (ev && ev.error) ? String(ev.error) : '';
+      if (err === 'interrupted' || err === 'canceled') return;
+      finishReading('음성으로 읽지 못했어요. 화면의 대본을 직접 읽어 주세요.');
+    };
+
+    speech.current = u;
+    try { speech.synth.speak(u); }
+    catch (e) { finishReading('음성으로 읽지 못했어요. 화면의 대본을 직접 읽어 주세요.'); return; }
+
+    /* 음성 엔진이 아무 신호 없이 멈춰 버리는 경우에도 버튼이 잠기지 않도록 */
+    clearWatch();
+    speech.watch = setTimeout(function () {
+      speech.watch = 0;
+      if (tok !== speech.token) return;
+      finishReading();
+    }, Math.max(12000, speech.chunks[k].length * 320 + 6000));
+  }
+
+  function toggleRead(i, btn) {
+    if (!speech.supported) {
+      setNote(btn, '이 브라우저는 대본 읽어주기를 지원하지 않아요. 화면의 대본을 직접 읽어 주세요.');
+      return;
+    }
+    /* 읽는 중에 같은 버튼을 다시 누르면 바로 멈춰요 */
+    if (speech.ri === i) { stopReading(); return; }
+
+    var busy = (speech.ri >= 0 || !!speech.timer);
+    if (busy) stopReading();               /* 다른 루틴을 골랐어요 */
+
+    var r = ROUTINES[i];
+    if (!r) return;
+    var chunks = scriptChunks(r.script);
+    if (!chunks.length) { setNote(btn, '읽어 줄 대본이 없어요.'); return; }
+
+    setNote(btn, '');
+    noteAllOff(i);
+
+    /* 소리를 꺼 두었어도 대본 읽어주기를 누르면 스피커를 켜고 읽어요 */
+    if (!soundOn) setSound(true);
+
+    speech.ri = i;
+    speech.chunks = chunks;
+    var tok = ++speech.token;
+    syncReadButtons();
+
+    if (busy) {
+      /* 취소 직후 바로 speak 하면 Chrome이 무시할 때가 있어 잠깐 숨을 고르게요 */
+      speech.timer = setTimeout(function () {
+        speech.timer = 0;
+        if (tok !== speech.token) return;
+        speakChunk(0);
+      }, 90);
+    } else {
+      /* iOS Safari는 사용자 조작 안에서 바로 speak() 해야 소리가 나요 */
+      speakChunk(0);
+    }
+  }
+
+  /* 다른 카드에 남아 있는 안내 문구는 지워요 */
+  function noteAllOff(exceptIndex) {
+    var list = readButtons();
+    for (var i = 0; i < list.length; i++) {
+      if (parseInt(list[i].getAttribute('data-read'), 10) !== exceptIndex) setNote(list[i], '');
+    }
+  }
+
+  /* =========================================================
      4. 화면 요소
      ========================================================= */
   var $ = function (id) { return document.getElementById(id); };
@@ -1759,6 +2045,11 @@
         '<details class="script">' +
           '<summary>👩‍🏫 선생님 한 줄 대본</summary>' +
           '<p>' + r.script + '</p>' +
+          '<button type="button" class="script-read" data-read="' + i + '" aria-pressed="false">' +
+            '<span class="rw" aria-hidden="true">🔊</span>' +
+            '<span class="rl">대본 읽어주기</span>' +
+          '</button>' +
+          '<div class="script-note" role="status" hidden></div>' +
         '</details>' +
         '<div class="card-foot">' +
           '<div class="dur" role="group" aria-label="' + r.name + ' 길이 고르기">' + durHTML + '</div>' +
@@ -1829,6 +2120,7 @@
      ========================================================= */
   function startRoutine(ri, mins) {
     if (!ROUTINES[ri]) return;
+    stopReading();                 /* 대본을 읽던 중이면 루틴을 시작하며 멈춰요 */
     mins = (mins === 2) ? 2 : 1;
     ensureAudio();
 
@@ -1951,6 +2243,7 @@
 
   function finishRoutine() {
     S.screen = 'done';
+    stopReading();
     if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
     hideListen();
     els.breathBox.hidden = true;
@@ -1978,6 +2271,7 @@
   }
 
   function stopRoutine() {
+    stopReading();
     if (S.screen === 'done') { backToStart(); return; }
     if (S.screen !== 'play') return;
     if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
@@ -1992,6 +2286,7 @@
   }
 
   function backToStart() {
+    stopReading();
     if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
     S.screen = 'start';
     hideListen();
@@ -2155,6 +2450,13 @@
     if (!card) return;
     var i = parseInt(card.getAttribute('data-i'), 10);
 
+    /* 🔊 대본 읽어주기 / ⏹ 읽기 멈추기 */
+    var readBtn = t.closest ? t.closest('.script-read') : null;
+    if (readBtn) {
+      toggleRead(parseInt(readBtn.getAttribute('data-read'), 10), readBtn);
+      return;
+    }
+
     var durBtn = t.closest ? t.closest('.dur button') : null;
     if (durBtn) {
       var mins = parseInt(durBtn.getAttribute('data-min'), 10);
@@ -2200,6 +2502,7 @@
   /* 소리 토글 */
   function setSound(on) {
     soundOn = !!on;
+    if (!soundOn) stopReading();   /* 소리를 끄면 읽던 대본도 조용히 */
     els.soundBtn.textContent = soundOn ? '🔊' : '🔇';
     els.soundBtn.classList.toggle('off', !soundOn);
     els.soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
@@ -2251,12 +2554,17 @@
     }
   });
 
+  /* 창을 떠나면 읽던 대본이 남아 있지 않도록 */
+  window.addEventListener('beforeunload', stopReading);
+  window.addEventListener('pagehide', stopReading);
+
   /* =========================================================
      16. 초기화
      ========================================================= */
   buildSections();
   setSound(soundOn);
   resetAccent();
+  syncReadButtons();
 
   /* 테스트 · 점검용 (동작에는 영향 없음) */
   window.__hmg = {
@@ -2270,7 +2578,11 @@
     pause: togglePause,
     strike: strike,
     bellCount: function () { return bellStrikes; },
-    audioReady: function () { return !!audio.ready; }
+    audioReady: function () { return !!audio.ready; },
+    read: toggleRead,
+    stopReading: stopReading,
+    speech: speech,
+    chunksOf: scriptChunks
   };
 })();
 </script>
