@@ -413,11 +413,39 @@
     text-align:center;word-break:keep-all;
   }
   .deco-panel{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;}
+  .palette-tabs{
+    display:flex;gap:5px;
+    justify-content:center;
+    justify-content:safe center;
+    max-width:330px;width:100%;
+    margin:0 auto;
+    padding:1px 1px 3px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .palette-tabs::-webkit-scrollbar{display:none;}
+  .pal-tab{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:36px;
+    border:2px solid #FFE0CF;border-radius:999px;
+    background:#FFFDF8;
+    padding:9px 10px;
+    font-family:var(--font);font-size:.79rem;font-weight:800;line-height:1;
+    color:#95796A;white-space:nowrap;cursor:pointer;
+    transition:background .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease,transform .14s ease;
+  }
+  .pal-tab:active{transform:scale(.95);}
+  .pal-tab[aria-pressed="true"]{
+    border-color:var(--coral);background:#FFEDE4;color:#B4472F;
+    box-shadow:0 4px 10px rgba(255,127,110,.2);
+  }
   .palette{
     display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:8px;
-    max-width:300px;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:7px;
+    max-width:330px;
     margin:0 auto;
     width:100%;
   }
@@ -623,7 +651,7 @@
     <section class="step" data-step="3" aria-labelledby="t3">
       <button class="back-btn" type="button" data-back="2">← 한마디 다시 고르기</button>
       <h1 class="step-title" id="t3">카드를 꾸며 봐요</h1>
-      <p class="step-sub">스티커를 톡톡 붙여서 나만의 응원 카드를 완성해요.</p>
+      <p class="step-sub">스티커 종류를 골라 톡톡 붙여서 나만의 응원 카드를 완성해요.</p>
       <div class="deco-layout">
         <div class="card-stage">
           <div class="card" id="previewCard" role="button" tabindex="0" aria-label="마음근력 카드 미리보기">
@@ -633,6 +661,7 @@
           <p class="placing-hint" id="placingHint">스티커를 고르면 카드에 붙일 수 있어요.</p>
         </div>
         <div class="deco-panel">
+          <div class="palette-tabs" id="paletteTabs" role="group" aria-label="스티커 종류 고르기"></div>
           <div class="palette" id="palette" role="group" aria-label="스티커 고르기"></div>
           <div class="tools">
             <button class="ghost-btn" id="undoBtn" type="button">↩️ 하나 지우기</button>
@@ -720,16 +749,49 @@
     }
   ];
 
-  var STICKERS = [
-    { e: '🌟', n: '반짝별' },
-    { e: '🌈', n: '무지개' },
-    { e: '🍀', n: '네잎클로버' },
-    { e: '🧸', n: '곰돌이' },
-    { e: '💖', n: '하트' },
-    { e: '🌻', n: '해바라기' },
-    { e: '🫧', n: '비눗방울' },
-    { e: '🎀', n: '리본' }
+  var STICKER_GROUPS = [
+    {
+      id: 'animal', label: '동물', hint: '동물 친구', items: [
+        { e: '🐶', n: '강아지' }, { e: '🐱', n: '고양이' }, { e: '🐰', n: '토끼' },
+        { e: '🐻', n: '곰돌이' }, { e: '🐼', n: '판다' }, { e: '🦊', n: '여우' },
+        { e: '🐯', n: '호랑이' }, { e: '🦁', n: '사자' }, { e: '🐸', n: '개구리' },
+        { e: '🐣', n: '병아리' }, { e: '🦄', n: '유니콘' }, { e: '🐝', n: '꿀벌' },
+        { e: '🦋', n: '나비' }, { e: '🐢', n: '거북이' }, { e: '🐳', n: '고래' }
+      ]
+    },
+    {
+      id: 'shine', label: '반짝', hint: '하트와 반짝이', items: [
+        { e: '💖', n: '하트' }, { e: '💛', n: '노란 하트' }, { e: '💚', n: '초록 하트' },
+        { e: '💙', n: '파란 하트' }, { e: '💜', n: '보라 하트' },
+        { e: '🌟', n: '반짝별' }, { e: '✨', n: '총총별' }, { e: '⭐', n: '별' },
+        { e: '🌈', n: '무지개' }
+      ]
+    },
+    {
+      id: 'cheer', label: '응원', hint: '응원과 축하', items: [
+        { e: '🔥', n: '불꽃' }, { e: '💪', n: '힘내' }, { e: '👏', n: '박수' },
+        { e: '🙌', n: '만세' }, { e: '🎉', n: '파티' }, { e: '🏆', n: '트로피' },
+        { e: '🎈', n: '풍선' }, { e: '🌸', n: '벚꽃' }, { e: '🍀', n: '네잎클로버' }
+      ]
+    },
+    {
+      id: 'face', label: '표정', hint: '내 마음 표정', items: [
+        { e: '😊', n: '미소' }, { e: '🥰', n: '사랑' }, { e: '🤗', n: '안아줘' },
+        { e: '😌', n: '편안' }, { e: '🥳', n: '신남' }, { e: '😎', n: '멋짐' },
+        { e: '🤩', n: '반짝눈' }, { e: '🫶', n: '하트손' }
+      ]
+    },
+    {
+      id: 'deco', label: '꾸미기', hint: '꾸미기', items: [
+        { e: '🧸', n: '곰인형' }, { e: '🌻', n: '해바라기' }, { e: '🫧', n: '비눗방울' },
+        { e: '🎀', n: '리본' }, { e: '🌙', n: '달' }, { e: '🌞', n: '해' },
+        { e: '🍭', n: '사탕' }, { e: '🎨', n: '그림' }
+      ]
+    }
   ];
+
+  /* flat list of every sticker (palette groups above stay the source of truth) */
+  var STICKERS = STICKER_GROUPS.reduce(function (all, g) { return all.concat(g.items); }, []);
 
   var MAX_STICKERS = 30;
   var MAX_PHRASE = 70;
@@ -911,6 +973,7 @@
     cardBody: $('#cardBody'),
     cardStickers: $('#previewStickers'),
     palette: $('#palette'),
+    paletteTabs: $('#paletteTabs'),
     placingHint: $('#placingHint'),
     undo: $('#undoBtn'),
     clear: $('#clearBtn'),
@@ -1164,16 +1227,66 @@
   /* =========================================================
      10. Stickers
      ========================================================= */
-  function buildPalette() {
-    els.palette.innerHTML = STICKERS.map(function (s) {
-      return '<button class="sticker-btn" type="button" data-emoji="' + s.e + '" data-name="' + esc(s.n) +
-        '" aria-pressed="false" aria-label="' + esc(s.n) + ' 스티커 붙이기">' +
-        '<span aria-hidden="true">' + s.e + '</span></button>';
-    }).join('');
+  var activeGroupId = STICKER_GROUPS[0].id;
 
+  function groupOf(id) {
+    for (var i = 0; i < STICKER_GROUPS.length; i++) {
+      if (STICKER_GROUPS[i].id === id) return STICKER_GROUPS[i];
+    }
+    return STICKER_GROUPS[0];
+  }
+
+  function stickerBtnHTML(s) {
+    return '<button class="sticker-btn" type="button" data-emoji="' + s.e + '" data-name="' + esc(s.n) +
+      '" aria-pressed="false" aria-label="' + esc(s.n) + ' 스티커 붙이기">' +
+      '<span aria-hidden="true">' + s.e + '</span></button>';
+  }
+
+  function renderPalette() {
+    var group = groupOf(activeGroupId);
+    els.palette.innerHTML = group.items.map(stickerBtnHTML).join('');
     $$('.sticker-btn', els.palette).forEach(function (btn) {
+      var on = state.activeSticker === btn.dataset.emoji;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
       btn.addEventListener('click', function () { useSticker(btn); });
     });
+  }
+
+  function markTabs() {
+    $$('.pal-tab', els.paletteTabs).forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.group === activeGroupId));
+    });
+  }
+
+  function clearActiveSticker() {
+    state.activeSticker = null;
+    els.card.classList.remove('placing');
+    els.placingHint.textContent = '스티커를 고르면 카드에 붙일 수 있어요.';
+  }
+
+  function setGroup(id, quiet) {
+    var group = groupOf(id);
+    var changed = group.id !== activeGroupId;
+    activeGroupId = group.id;
+    if (changed) clearActiveSticker();
+    renderPalette();
+    markTabs();
+    if (changed && !quiet) Sound.tap();
+  }
+
+  function buildPalette() {
+    els.palette.setAttribute('aria-label', '스티커 고르기, 모두 ' + STICKERS.length + '개');
+    els.paletteTabs.innerHTML = STICKER_GROUPS.map(function (g) {
+      return '<button class="pal-tab" type="button" data-group="' + g.id + '"' +
+        ' aria-pressed="false" aria-label="' + esc(g.hint) + ' 스티커 보기">' + esc(g.label) + '</button>';
+    }).join('');
+
+    $$('.pal-tab', els.paletteTabs).forEach(function (b) {
+      b.addEventListener('click', function () { setGroup(b.dataset.group); });
+    });
+
+    setGroup(STICKER_GROUPS[0].id, true);
   }
 
   function useSticker(btn) {
@@ -1428,6 +1541,7 @@
       b.classList.remove('active');
       b.setAttribute('aria-pressed', 'false');
     });
+    setGroup(STICKER_GROUPS[0].id, true);
     $$('.sit-btn', els.sitGrid).forEach(function (b) {
       b.classList.remove('picked');
       b.setAttribute('aria-pressed', 'false');
@@ -1795,9 +1909,17 @@
         phrase: state.phrase,
         stickers: state.stickers.length,
         saved: state.saved,
-        musicOn: Sound.isOn()
+        musicOn: Sound.isOn(),
+        paletteGroup: activeGroupId,
+        activeSticker: state.activeSticker
       };
     },
+    stickerGroups: function () {
+      return STICKER_GROUPS.map(function (g) {
+        return { id: g.id, label: g.label, items: g.items.slice() };
+      });
+    },
+    setGroup: function (id) { setGroup(id); },
     drawCard: drawCard,
     loadCards: loadCards
   };
