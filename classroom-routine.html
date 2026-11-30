@@ -1064,12 +1064,13 @@
   if (window.HuamGarden) return;
 
   var KEY = 'huamMindGym.garden.v1';
-  var IDS = ['balloon', 'bodyscan', 'stickers', 'routine'];
+  var IDS = ['balloon', 'bodyscan', 'stickers', 'routine', 'five'];
   var LABELS = {
     balloon: '🫧 풍선 숨쉬기',
     bodyscan: '🧘 몸 스캔',
     stickers: '💌 응원 스티커',
-    routine: '🔔 교실 루틴'
+    routine: '🔔 교실 루틴',
+    five: '🧠 다섯 단계 마음 조절'
   };
   var STAGES = [
     { min: 0,  max: 0,        emoji: '🌰', name: '씨앗',               msg: '마음근력 씨앗을 심었어요!' },
@@ -1086,8 +1087,8 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
-  function blankStamps() { return { balloon: false, bodyscan: false, stickers: false, routine: false }; }
-  function blankCounts() { return { balloon: 0, bodyscan: 0, stickers: 0, routine: 0 }; }
+  function blankStamps() { return { balloon: false, bodyscan: false, stickers: false, routine: false, five: false }; }
+  function blankCounts() { return { balloon: 0, bodyscan: 0, stickers: 0, routine: 0, five: 0 }; }
   function fresh() {
     return { date: todayKey(), todayStamps: blankStamps(), counts: blankCounts(), totalCount: 0 };
   }
@@ -1108,6 +1109,9 @@
       s.todayStamps[id] = ts[id] === true;
       s.counts[id] = num(cs[id]);
     }
+    /* 이 앱이 아직 모르는 활동 키도 지우지 않고 그대로 둡니다 */
+    for (var k in ts) { if (IDS.indexOf(k) < 0) s.todayStamps[k] = ts[k] === true; }
+    for (var k2 in cs) { if (IDS.indexOf(k2) < 0) s.counts[k2] = num(cs[k2]); }
     return s;
   }
 

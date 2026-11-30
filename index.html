@@ -92,6 +92,7 @@
   .c2 .icon { background: #f2ebff; }
   .c3 .icon { background: #fff4db; }
   .c4 .icon { background: #e6f6ec; }
+  .c5 .icon { background: #e8f6ef; }
   .card h2 {
     margin: 0 0 8px;
     font-size: 20px;
@@ -317,7 +318,7 @@
     gap: 10px;
   }
   @media (min-width: 560px) {
-    .stamp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stamp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
   .stamp {
     position: relative;
@@ -429,7 +430,7 @@
       <div class="garden-board">
         <div class="board-title">
           <span>오늘 찍은 도장</span>
-          <small id="boardCount">0 / 4</small>
+          <small id="boardCount">0 / 5</small>
         </div>
         <p class="board-goal" id="boardGoal">🎯 3개 이상 모으면 오늘 미션 성공!</p>
         <div class="stamp-grid">
@@ -451,6 +452,11 @@
           <a class="stamp" data-id="routine" href="./classroom-routine.html">
             <span class="stamp-emoji" aria-hidden="true">🔔</span>
             <span class="stamp-name">교실 루틴</span>
+            <span class="stamp-mark" aria-hidden="true">⭐</span>
+          </a>
+          <a class="stamp" data-id="five" href="./five-steps.html">
+            <span class="stamp-emoji" aria-hidden="true">🧠</span>
+            <span class="stamp-name">다섯 단계</span>
             <span class="stamp-mark" aria-hidden="true">⭐</span>
           </a>
         </div>
@@ -494,6 +500,15 @@
         </div>
         <span class="go">루틴 시작 →</span>
       </a>
+
+      <a class="card c5" href="./five-steps.html">
+        <div>
+          <div class="icon">🧠</div>
+          <h2>다섯 단계 마음 조절</h2>
+          <p>몸이 시릴 때·아플 때부터 마음이 상했을 때까지, 다섯 단계로 내 감각과 마음을 다정하게 다뤄요. 내 상황 카드도 직접 만들 수 있어요.</p>
+        </div>
+        <span class="go">다섯 단계 시작 →</span>
+      </a>
     </main>
 
     <div class="tip">
@@ -511,14 +526,15 @@
   'use strict';
 
   var KEY = 'huamMindGym.garden.v1';
-  var IDS = ['balloon', 'bodyscan', 'stickers', 'routine'];
+  var IDS = ['balloon', 'bodyscan', 'stickers', 'routine', 'five'];
   /* 오늘 미션 성공 기준: 4가지 중 3개 이상 */
   var GOAL = 3;
   var LABELS = {
     balloon: '🫧 풍선 숨쉬기',
     bodyscan: '🧘 몸 스캔',
     stickers: '💌 응원 스티커',
-    routine: '🔔 교실 루틴'
+    routine: '🔔 교실 루틴',
+    five: '🧠 다섯 단계 마음 조절'
   };
   var STAGES = [
     { min: 0,  max: 0,        emoji: '🌰', name: '씨앗',               msg: '마음근력 씨앗을 심었어요!' },
@@ -534,8 +550,8 @@
     var d = new Date();
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
-  function blankStamps() { return { balloon: false, bodyscan: false, stickers: false, routine: false }; }
-  function blankCounts() { return { balloon: 0, bodyscan: 0, stickers: 0, routine: 0 }; }
+  function blankStamps() { return { balloon: false, bodyscan: false, stickers: false, routine: false, five: false }; }
+  function blankCounts() { return { balloon: 0, bodyscan: 0, stickers: 0, routine: 0, five: 0 }; }
   function fresh() {
     return { date: todayKey(), todayStamps: blankStamps(), counts: blankCounts(), totalCount: 0 };
   }
@@ -555,6 +571,9 @@
       s.todayStamps[id] = ts[id] === true;
       s.counts[id] = num(cs[id]);
     }
+    /* 이 앱이 아직 모르는 활동 키도 지우지 않고 그대로 둡니다 */
+    for (var k in ts) { if (IDS.indexOf(k) < 0) s.todayStamps[k] = ts[k] === true; }
+    for (var k2 in cs) { if (IDS.indexOf(k2) < 0) s.counts[k2] = num(cs[k2]); }
     return s;
   }
   /* 날짜가 바뀌면 '오늘 도장'만 새로 시작하고, 누적 기록은 그대로 둡니다. */
@@ -665,7 +684,7 @@
       el.classList.toggle('on', on);
       el.setAttribute('aria-label', LABELS[id] + (on ? ' — 오늘 도장 완료, 한 번 더 하러 가기' : ' — 도장 찍으러 가기'));
     }
-    els.boardCount.textContent = todayCount + ' / 4';
+    els.boardCount.textContent = todayCount + ' / ' + IDS.length;
 
     /* 🎯 오늘 미션: 3개 이상 모이면 성공! */
     var success = todayCount >= GOAL;
@@ -678,7 +697,7 @@
 
     els.celebrate.hidden = !success;
     els.celebrate.textContent = (todayCount >= IDS.length)
-      ? '🏆 와! 오늘 4가지 마음근력을 모두 모았어요!'
+      ? '🏆 와! 오늘 5가지 마음근력을 모두 모았어요!'
       : '🎉 오늘의 마음근력 미션 성공! (3개 이상 모았어요!)';
   }
 
